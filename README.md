@@ -1,36 +1,80 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lodestar
 
-## Getting Started
+Know exactly what to study next.
 
-First, run the development server:
+Lodestar is a developer roadmap site. It lists what to study, topic by topic, and links each practice problem to LeetCode. It does not teach the topics, because good explanations are easy to find online. It shows the order and lets you track your progress.
+
+## Roadmaps
+
+| Roadmap                        | Status      |
+| ------------------------------ | ----------- |
+| Programming Fundamentals       | Planned     |
+| Data Structures and Algorithms | Planned     |
+| System Design                  | Coming soon |
+| Frontend Engineering           | Coming soon |
+| Backend Engineering            | Coming soon |
+| Databases                      | Coming soon |
+
+## Tech stack
+
+- [Next.js](https://nextjs.org) (App Router) with React and TypeScript
+- [Tailwind CSS](https://tailwindcss.com) v4
+- [shadcn/ui](https://ui.shadcn.com) (Radix base, neutral base colour)
+- [next-themes](https://github.com/pacocoursey/next-themes) for light and dark mode
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other scripts:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build   # production build
+npm run start   # serve the production build
+npm run lint    # run ESLint
+```
 
-## Learn More
+## Project structure
 
-To learn more about Next.js, take a look at the following resources:
+```text
+src/
+├── app/
+│   ├── layout.tsx          # root layout and theme provider
+│   ├── page.tsx            # home page
+│   ├── globals.css         # Tailwind and the purple theme variables
+│   └── roadmaps/[slug]/    # one page for every roadmap
+├── components/
+│   ├── ui/                 # shadcn/ui components (generated)
+│   ├── layout/             # sidebar, topbar, theme provider
+│   ├── roadmap/            # topic groups, problem rows, progress
+│   └── home/               # hero, stats, roadmap cards
+├── data/                   # roadmap content, one typed file per roadmap
+├── hooks/                  # for example progress tracking
+├── lib/                    # helpers such as cn()
+└── types/                  # shared TypeScript types
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Theme
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The theme is defined in `src/app/globals.css` with shadcn CSS variables.
 
-## Deploy on Vercel
+- **Surfaces:** neutral. Light mode is a plain light grey with white cards. Dark mode is a soft charcoal grey.
+- **Accent:** purple, used for primary buttons, checkmarks, progress bars, focus rings and charts.
+- **Switching:** `next-themes` adds the `.dark` class, follows the system setting by default and remembers the choice.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Progress tracking
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+There is no login. Progress is meant to be saved in the browser's local storage, on the device being used. Clearing site data, or opening the site in another browser or on another device, starts from zero.
+
+## Adding shadcn components
+
+```bash
+npx shadcn@latest add card tabs checkbox
+```
+
+Components are added to `src/components/ui/`.
