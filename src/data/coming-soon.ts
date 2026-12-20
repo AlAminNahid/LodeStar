@@ -40,6 +40,21 @@ export const comingSoon: Roadmap[] = [
     planned: ["REST and GraphQL", "Auth", "Testing", "Queues", "Deployment"],
   },
   {
+    slug: "ai-engineering",
+    title: "AI Engineering",
+    description:
+      "LLMs, prompting, retrieval, agents, evaluation and shipping AI features.",
+    icon: "ai",
+    status: "soon",
+    planned: [
+      "LLM basics",
+      "Prompting",
+      "RAG",
+      "Agents and tools",
+      "Evaluation",
+    ],
+  },
+  {
     slug: "databases",
     title: "Databases",
     description:

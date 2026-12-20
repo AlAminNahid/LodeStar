@@ -4,7 +4,8 @@ export type RoadmapIcon =
   | "layers"
   | "window"
   | "server"
-  | "database";
+  | "database"
+  | "ai";
 
 export type Difficulty = "Easy" | "Medium" | "Hard";
 

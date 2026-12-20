@@ -13,6 +13,7 @@ Lodestar is a developer roadmap site. It lists what to study, topic by topic, an
 | System Design                  | Coming soon |
 | Frontend Engineering           | Coming soon |
 | Backend Engineering            | Coming soon |
+| AI Engineering                 | Coming soon |
 | Databases                      | Coming soon |
 
 ## Tech stack

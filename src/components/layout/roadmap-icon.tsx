@@ -1,5 +1,6 @@
 import {
   AppWindow,
+  BrainCircuit,
   Code,
   Database,
   Layers,
@@ -16,6 +17,7 @@ const icons: Record<RoadmapIcon, LucideIcon> = {
   window: AppWindow,
   server: Server,
   database: Database,
+  ai: BrainCircuit,
 };
 
 export function RoadmapIconView({
