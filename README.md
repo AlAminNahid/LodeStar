@@ -11,15 +11,15 @@ You can tick topics off as you go and see your progress on every roadmap.
 
 ## Roadmaps
 
-| Roadmap                        | Roadmap page | Notes       |
-| ------------------------------ | ------------ | ----------- |
-| Programming Fundamentals       | Live         | Complete    |
-| Data Structures and Algorithms | Live         | Theory done |
-| System Design                  | Live         | Basics done |
-| Frontend Engineering           | Live         | HTML done   |
-| Backend Engineering            | Coming soon  | Planned     |
-| AI Engineering                 | Coming soon  | Planned     |
-| Databases                      | Coming soon  | Planned     |
+| Roadmap                        | Roadmap page | Notes             |
+| ------------------------------ | ------------ | ----------------- |
+| Programming Fundamentals       | Live         | Complete          |
+| Data Structures and Algorithms | Live         | Theory done       |
+| System Design                  | Live         | Basics done       |
+| Frontend Engineering           | Live         | HTML and CSS done |
+| Backend Engineering            | Coming soon  | Planned           |
+| AI Engineering                 | Coming soon  | Planned           |
+| Databases                      | Coming soon  | Planned           |
 
 Each live roadmap lists its topics in collapsible groups. A topic that has a note shows a **Notes** link that opens the note page.
 
