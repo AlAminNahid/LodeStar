@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { AppShell } from "@/components/layout/app-shell";
 import { ThemeProvider } from "@/components/layout/theme-provider";
+import { roadmaps } from "@/data";
+import { summarise } from "@/lib/roadmap";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -32,7 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <AppShell summaries={roadmaps.map(summarise)}>{children}</AppShell>
         </ThemeProvider>
       </body>
     </html>
