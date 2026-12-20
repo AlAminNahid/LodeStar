@@ -11,8 +11,7 @@ function* walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) yield* walk(full);
-    else if (entry.name.endsWith(".md") && entry.name !== "README.md")
-      yield full;
+    else if (entry.name.endsWith(".md")) yield full;
   }
 }
 

@@ -13,7 +13,7 @@ You can tick topics off as you go and see your progress on every roadmap.
 
 | Roadmap                        | Roadmap page | Notes       |
 | ------------------------------ | ------------ | ----------- |
-| Programming Fundamentals       | Live         | In progress |
+| Programming Fundamentals       | Live         | Complete    |
 | Data Structures and Algorithms | Live         | Planned     |
 | System Design                  | Coming soon  | Planned     |
 | Frontend Engineering           | Coming soon  | Planned     |
@@ -29,7 +29,6 @@ Notes are plain Markdown files, one per topic, kept in `content/`:
 
 ```text
 content/
-├── README.md                       # writing guide for notes
 └── <roadmap>/<group>/<topic>.md    # one note per topic
 ```
 
@@ -46,8 +45,6 @@ reviewEveryMonths: 12
 - `reviewed` is the date the note was last checked for accuracy. It is shown on the note page as "Last reviewed".
 - `reviewEveryMonths` is how often it should be rechecked. Stable topics use 12 months, fast-moving ones use 3 to 6.
 - The folder names must match the ids used in `src/data`, so the roadmap can link to the note.
-
-Read [`content/README.md`](content/README.md) before writing a note. It covers the tone (short sentences, simple words, a real-life comparison first), the shape of a note and the C++ example rules.
 
 ### Keeping notes up to date
 
