@@ -2,21 +2,6 @@ import type { Roadmap } from "@/types/roadmap";
 
 export const comingSoon: Roadmap[] = [
   {
-    slug: "system-design",
-    title: "System Design",
-    description:
-      "Scalability, load balancing, caching, queues and how to design large systems.",
-    icon: "layers",
-    status: "soon",
-    planned: [
-      "Scalability",
-      "Load balancing",
-      "Caching",
-      "Message queues",
-      "CAP theorem",
-    ],
-  },
-  {
     slug: "frontend",
     title: "Frontend Engineering",
     description:
