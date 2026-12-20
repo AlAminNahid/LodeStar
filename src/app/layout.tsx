@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AppShell } from "@/components/layout/app-shell";
 import { ThemeProvider } from "@/components/layout/theme-provider";
@@ -17,8 +17,26 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Lodestar",
-  description: "Know exactly what to study next.",
+  title: {
+    default: "Lodestar · Know exactly what to study next",
+    template: "%s · Lodestar",
+  },
+  description:
+    "A developer roadmap: every topic and practice problem in order, with progress tracking. No notes, just what to study next.",
+  applicationName: "Lodestar",
+  openGraph: {
+    title: "Lodestar",
+    description: "Know exactly what to study next.",
+    siteName: "Lodestar",
+    type: "website",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f6f6f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c1c1f" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -17,7 +17,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const roadmap = getRoadmap(slug);
-  return { title: roadmap ? `${roadmap.title} · Lodestar` : "Lodestar" };
+  return {
+    title: roadmap?.title ?? "Not found",
+    description: roadmap?.description,
+  };
 }
 
 export default async function RoadmapPage({
