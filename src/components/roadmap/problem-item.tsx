@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, CircleCheck } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { Problem } from "@/types/roadmap";
@@ -34,13 +34,14 @@ export function ProblemItem({
       <span className="hidden w-6 shrink-0 text-xs tabular-nums text-muted-foreground sm:block">
         {problem.number}
       </span>
-      <span
-        className={cn(
-          "min-w-0 flex-1 text-[15px]",
-          ready && done && "text-muted-foreground line-through",
-        )}
-      >
+      <span className="min-w-0 flex-1 text-[15px]">
         {problem.title}
+        {ready && done && (
+          <CircleCheck
+            className="ml-2 inline size-4 align-text-bottom text-primary"
+            aria-hidden="true"
+          />
+        )}
       </span>
       <span className="hidden text-xs tabular-nums text-muted-foreground sm:block">
         LC {problem.leetcodeId}

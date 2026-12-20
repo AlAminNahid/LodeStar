@@ -63,7 +63,7 @@ export default async function NotePage({ params }: { params: Params }) {
   const id = itemKey(slug, found.section.id, found.group.id, found.topic.id);
 
   return (
-    <article className="flex flex-col gap-6">
+    <article className="mx-auto flex max-w-5xl flex-col gap-6">
       <Button asChild variant="outline" className="self-start">
         <Link href={`/roadmaps/${slug}`}>
           <ArrowLeft data-icon="inline-start" />

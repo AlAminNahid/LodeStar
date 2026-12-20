@@ -1,4 +1,4 @@
-import { BookOpen } from "lucide-react";
+import { BookOpen, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
@@ -34,13 +34,14 @@ export function TopicItem({
         )}
       />
       <span className="min-w-0 flex-1">
-        <span
-          className={cn(
-            "block text-[15px]",
-            ready && done && "text-muted-foreground line-through",
-          )}
-        >
+        <span className="block text-[15px]">
           {topic.title}
+          {ready && done && (
+            <CircleCheck
+              className="ml-2 inline size-4 align-text-bottom text-primary"
+              aria-hidden="true"
+            />
+          )}
         </span>
         {topic.subtopics && (
           <span className="mt-2 flex flex-wrap gap-1.5">
