@@ -14,7 +14,7 @@ You can tick topics off as you go and see your progress on every roadmap.
 | Roadmap                        | Roadmap page | Notes       |
 | ------------------------------ | ------------ | ----------- |
 | Programming Fundamentals       | Live         | Complete    |
-| Data Structures and Algorithms | Live         | Planned     |
+| Data Structures and Algorithms | Live         | Theory done |
 | System Design                  | Coming soon  | Planned     |
 | Frontend Engineering           | Coming soon  | Planned     |
 | Backend Engineering            | Coming soon  | Planned     |
