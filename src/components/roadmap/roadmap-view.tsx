@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useOpenGroups } from "@/hooks/use-open-groups";
 import { useProgress } from "@/hooks/use-progress";
 import { getItemIds, itemKey, percent } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
@@ -23,7 +24,13 @@ interface Entry {
   node: ReactNode;
 }
 
-export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
+export function RoadmapView({
+  roadmap,
+  notes = [],
+}: {
+  roadmap: Roadmap;
+  notes?: string[];
+}) {
   const { ready, isDone, countDone, toggle } = useProgress();
   const sections = roadmap.sections ?? [];
 
@@ -31,8 +38,8 @@ export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
   const [query, setQuery] = useState("");
   const [hideDone, setHideDone] = useState(false);
   const [difficulty, setDifficulty] = useState<"All" | Difficulty>("All");
-  // Groups start collapsed; this tracks the ones the learner has opened.
-  const [opened, setOpened] = useState<Record<string, boolean>>({});
+
+  const [opened, updateOpened] = useOpenGroups(roadmap.slug);
 
   const section = sections.find((s) => s.id === activeId) ?? sections[0];
   const allIds = useMemo(() => getItemIds(roadmap), [roadmap]);
@@ -60,6 +67,11 @@ export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
                   topic={topic}
                   done={isDone(id)}
                   ready={ready}
+                  noteHref={
+                    notes.includes(`${group.id}/${topic.id}`)
+                      ? `/roadmaps/${roadmap.slug}/${group.id}/${topic.id}`
+                      : undefined
+                  }
                   onToggle={() => toggle(id)}
                 />
               ),
@@ -98,7 +110,7 @@ export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
   const setAll = (isOpen: boolean) => {
     const next: Record<string, boolean> = {};
     for (const { group } of groups) next[`${section.id}:${group.id}`] = isOpen;
-    setOpened((o) => ({ ...o, ...next }));
+    updateOpened((o) => ({ ...o, ...next }));
   };
 
   const blocks = groups.map(({ group, entries }, i) => {
@@ -121,7 +133,7 @@ export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
         total={entries.length}
         ready={ready}
         open={q ? true : !!opened[key]}
-        onToggleOpen={() => setOpened((o) => ({ ...o, [key]: !o[key] }))}
+        onToggleOpen={() => updateOpened((o) => ({ ...o, [key]: !o[key] }))}
       >
         {visible.map((e) => e.node)}
       </TopicGroup>

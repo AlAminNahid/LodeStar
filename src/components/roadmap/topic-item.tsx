@@ -1,3 +1,5 @@
+import { BookOpen } from "lucide-react";
+import Link from "next/link";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { Topic } from "@/types/roadmap";
@@ -7,12 +9,14 @@ export function TopicItem({
   topic,
   done,
   ready,
+  noteHref,
   onToggle,
 }: {
   id: string;
   topic: Topic;
   done: boolean;
   ready: boolean;
+  noteHref?: string;
   onToggle: () => void;
 }) {
   return (
@@ -51,6 +55,15 @@ export function TopicItem({
           </span>
         )}
       </span>
+      {noteHref && (
+        <Link
+          href={noteHref}
+          className="inline-flex h-fit shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-[13px] text-primary hover:bg-accent dark:text-accent-foreground"
+        >
+          <BookOpen className="size-3.5" aria-hidden="true" />
+          Notes
+        </Link>
+      )}
     </label>
   );
 }
