@@ -9,8 +9,9 @@ export function Hero({ live }: { live: RoadmapSummary[] }) {
           Know exactly what to study next.
         </h1>
         <p className="max-w-xl text-base text-muted-foreground">
-          Lodestar is a roadmap, not a textbook. Every topic and subtopic in one
-          place, so you can spend your time learning instead of making notes.
+          Lodestar gives you a clear roadmap of every topic, in the right order,
+          with short, easy notes that explain each concept. Learn, check it off
+          and track your progress, all in one place.
         </p>
         <ContinueButton live={live} />
       </div>

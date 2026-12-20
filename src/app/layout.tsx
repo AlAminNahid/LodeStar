@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s · Lodestar",
   },
   description:
-    "A developer roadmap: every topic and practice problem in order, with progress tracking. No notes, just what to study next.",
+    "A developer roadmap with easy, beginner-friendly notes: every topic and practice problem in the right order, plus progress tracking, all in one place.",
   applicationName: "Lodestar",
   openGraph: {
     title: "Lodestar",
