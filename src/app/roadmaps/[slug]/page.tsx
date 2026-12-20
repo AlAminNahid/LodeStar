@@ -29,11 +29,7 @@ export default async function RoadmapPage({
   const roadmap = getRoadmap(slug);
   if (!roadmap) notFound();
 
-  const buildable =
-    roadmap.status === "live" &&
-    (roadmap.sections ?? []).every((s) => s.kind === "topics");
-
-  return buildable ? (
+  return roadmap.status === "live" ? (
     <RoadmapView roadmap={roadmap} />
   ) : (
     <RoadmapPlaceholder roadmap={roadmap} />

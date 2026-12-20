@@ -103,9 +103,9 @@ export const dsa: Roadmap = {
       kind: "problems",
       groups: [
         {
-          id: "arrays",
-          title: "Arrays",
-          note: "Problems 1 to 17, in the order from your notes.",
+          id: "arrays-and-hashing",
+          title: "Arrays and hashing",
+          note: "Valid Anagram, Group Anagrams, Roman to Integer and Verifying an Alien Dictionary use strings, but the technique is hashing, so they belong here.",
           items: [
             {
               id: "p1",
@@ -195,6 +195,13 @@ export const dsa: Roadmap = {
               leetcodeId: 41,
               difficulty: "Hard",
             },
+          ],
+        },
+        {
+          id: "sliding-window",
+          title: "Sliding window",
+          note: "Best Time to Buy and Sell Stock is a one-pass window problem. Several of these are on strings, but the technique is the sliding window.",
+          items: [
             {
               id: "p12",
               number: 12,
@@ -248,6 +255,7 @@ export const dsa: Roadmap = {
         {
           id: "two-pointers",
           title: "Two pointers",
+          note: "Next Permutation is tagged Array and Two Pointers on LeetCode, but it is a one-off array technique, so treat it as a bonus.",
           items: [
             {
               id: "p18",
@@ -310,6 +318,7 @@ export const dsa: Roadmap = {
         {
           id: "strings",
           title: "Strings",
+          note: "Fizz Buzz is a warm-up. The real string work is the common prefix and palindrome problems.",
           items: [
             {
               id: "p25",
@@ -330,31 +339,22 @@ export const dsa: Roadmap = {
             {
               id: "p27",
               number: 27,
-              title: "Encode and Decode Strings",
-              slug: "encode-and-decode-strings",
-              leetcodeId: 271,
-              difficulty: "Medium",
-              premium: true,
-            },
-            {
-              id: "p28",
-              number: 28,
               title: "Longest Palindromic Substring",
               slug: "longest-palindromic-substring",
               leetcodeId: 5,
               difficulty: "Medium",
             },
             {
-              id: "p29",
-              number: 29,
+              id: "p28",
+              number: 28,
               title: "Text Justification",
               slug: "text-justification",
               leetcodeId: 68,
               difficulty: "Hard",
             },
             {
-              id: "p30",
-              number: 30,
+              id: "p29",
+              number: 29,
               title: "Palindromic Substrings",
               slug: "palindromic-substrings",
               leetcodeId: 647,

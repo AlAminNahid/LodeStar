@@ -1,97 +1,141 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useProgress } from "@/hooks/use-progress";
 import { getItemIds, itemKey, percent } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
-import type { Group, Roadmap, Section, Topic } from "@/types/roadmap";
+import type { Difficulty, Roadmap } from "@/types/roadmap";
 import { Breadcrumb } from "./breadcrumb";
+import { ProblemItem } from "./problem-item";
 import { ProgressRing } from "./progress-ring";
 import { TopicGroup } from "./topic-group";
 import { TopicItem } from "./topic-item";
 
-type TopicSection = Extract<Section, { kind: "topics" }>;
+const DIFFICULTIES: ("All" | Difficulty)[] = ["All", "Easy", "Medium", "Hard"];
 
-const isTopicSection = (s: Section): s is TopicSection => s.kind === "topics";
-
-function matches(group: Group<Topic>, topic: Topic, query: string) {
-  if (!query) return true;
-  const haystack = [group.title, topic.title, ...(topic.subtopics ?? [])]
-    .join(" ")
-    .toLowerCase();
-  return haystack.includes(query);
+interface Entry {
+  id: string;
+  text: string;
+  difficulty?: Difficulty;
+  node: ReactNode;
 }
 
 export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
   const { ready, isDone, countDone, toggle } = useProgress();
+  const sections = roadmap.sections ?? [];
+
+  const [activeId, setActiveId] = useState(sections[0]?.id);
   const [query, setQuery] = useState("");
   const [hideDone, setHideDone] = useState(false);
+  const [difficulty, setDifficulty] = useState<"All" | Difficulty>("All");
+  // Groups start collapsed; this tracks the ones the learner has opened.
   const [opened, setOpened] = useState<Record<string, boolean>>({});
 
-  const sections = useMemo(
-    () => (roadmap.sections ?? []).filter(isTopicSection),
-    [roadmap],
-  );
+  const section = sections.find((s) => s.id === activeId) ?? sections[0];
   const allIds = useMemo(() => getItemIds(roadmap), [roadmap]);
   const doneCount = countDone(allIds);
   const pct = percent(doneCount, allIds.length);
   const q = query.trim().toLowerCase();
 
-  const groupKey = (section: Section, group: Group<Topic>) =>
-    `${section.id}:${group.id}`;
+  if (!section) return null;
+
+  const groups =
+    section.kind === "topics"
+      ? section.groups.map((group) => ({
+          group,
+          entries: group.items.map<Entry>((topic) => {
+            const id = itemKey(roadmap.slug, section.id, group.id, topic.id);
+            return {
+              id,
+              text: [group.title, topic.title, ...(topic.subtopics ?? [])]
+                .join(" ")
+                .toLowerCase(),
+              node: (
+                <TopicItem
+                  key={id}
+                  id={id}
+                  topic={topic}
+                  done={isDone(id)}
+                  ready={ready}
+                  onToggle={() => toggle(id)}
+                />
+              ),
+            };
+          }),
+        }))
+      : section.groups.map((group) => ({
+          group,
+          entries: group.items.map<Entry>((problem) => {
+            const id = itemKey(roadmap.slug, section.id, group.id, problem.id);
+            return {
+              id,
+              difficulty: problem.difficulty,
+              text: [
+                group.title,
+                problem.title,
+                problem.number,
+                problem.leetcodeId,
+              ]
+                .join(" ")
+                .toLowerCase(),
+              node: (
+                <ProblemItem
+                  key={id}
+                  id={id}
+                  problem={problem}
+                  done={isDone(id)}
+                  ready={ready}
+                  onToggle={() => toggle(id)}
+                />
+              ),
+            };
+          }),
+        }));
 
   const setAll = (isOpen: boolean) => {
     const next: Record<string, boolean> = {};
-    for (const s of sections) {
-      for (const g of s.groups) next[groupKey(s, g)] = isOpen;
-    }
-    setOpened(next);
+    for (const { group } of groups) next[`${section.id}:${group.id}`] = isOpen;
+    setOpened((o) => ({ ...o, ...next }));
   };
 
-  const blocks = sections.flatMap((section) =>
-    section.groups.map((group, i) => {
-      const ids = group.items.map((t) =>
-        itemKey(roadmap.slug, section.id, group.id, t.id),
-      );
-      const visible = group.items.filter(
-        (t, idx) =>
-          matches(group, t, q) && !(hideDone && ready && isDone(ids[idx])),
-      );
-      if (visible.length === 0) return null;
+  const blocks = groups.map(({ group, entries }, i) => {
+    const visible = entries.filter(
+      (e) =>
+        (!q || e.text.includes(q)) &&
+        (difficulty === "All" || e.difficulty === difficulty) &&
+        !(hideDone && ready && isDone(e.id)),
+    );
+    if (visible.length === 0) return null;
 
-      const key = groupKey(section, group);
-      return (
-        <TopicGroup
-          key={key}
-          index={i + 1}
-          title={group.title}
-          note={group.note}
-          done={countDone(ids)}
-          total={ids.length}
-          ready={ready}
-          open={q ? true : !!opened[key]}
-          onToggleOpen={() => setOpened((o) => ({ ...o, [key]: !o[key] }))}
-        >
-          {visible.map((topic) => {
-            const id = itemKey(roadmap.slug, section.id, group.id, topic.id);
-            return (
-              <TopicItem
-                key={id}
-                id={id}
-                topic={topic}
-                done={isDone(id)}
-                ready={ready}
-                onToggle={() => toggle(id)}
-              />
-            );
-          })}
-        </TopicGroup>
-      );
-    }),
-  );
+    const key = `${section.id}:${group.id}`;
+    return (
+      <TopicGroup
+        key={key}
+        index={i + 1}
+        title={group.title}
+        note={group.note}
+        done={countDone(entries.map((e) => e.id))}
+        total={entries.length}
+        ready={ready}
+        open={q ? true : !!opened[key]}
+        onToggleOpen={() => setOpened((o) => ({ ...o, [key]: !o[key] }))}
+      >
+        {visible.map((e) => e.node)}
+      </TopicGroup>
+    );
+  });
+
+  const sectionCounts = (id: string) => {
+    const s = sections.find((x) => x.id === id);
+    if (!s) return "";
+    const ids = s.groups.flatMap((g) =>
+      g.items.map((it) => itemKey(roadmap.slug, s.id, g.id, it.id)),
+    );
+    return ready ? `${countDone(ids)}/${ids.length}` : `${ids.length}`;
+  };
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-5">
@@ -121,6 +165,37 @@ export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
         </div>
       </div>
 
+      {sections.length > 1 && (
+        <div
+          role="tablist"
+          aria-label={`${roadmap.title} sections`}
+          className="-mb-1 flex gap-1 overflow-x-auto border-b"
+        >
+          {sections.map((s) => {
+            const selected = s.id === section.id;
+            return (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveId(s.id)}
+                className={cn(
+                  "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-sm text-muted-foreground hover:text-foreground",
+                  selected &&
+                    "border-primary font-medium text-foreground hover:text-foreground",
+                )}
+              >
+                {s.name}
+                <span className="text-xs tabular-nums text-muted-foreground">
+                  {sectionCounts(s.id)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full max-w-xs">
           <Search
@@ -131,11 +206,30 @@ export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter topics"
-            aria-label="Filter topics"
+            placeholder={
+              section.kind === "problems" ? "Filter problems" : "Filter topics"
+            }
+            aria-label={
+              section.kind === "problems" ? "Filter problems" : "Filter topics"
+            }
             className="h-9 pl-9"
           />
         </div>
+        {section.kind === "problems" && (
+          <div className="flex gap-1.5" role="group" aria-label="Difficulty">
+            {DIFFICULTIES.map((d) => (
+              <Button
+                key={d}
+                size="sm"
+                variant={difficulty === d ? "default" : "outline"}
+                aria-pressed={difficulty === d}
+                onClick={() => setDifficulty(d)}
+              >
+                {d}
+              </Button>
+            ))}
+          </div>
+        )}
         <div className="ml-auto flex flex-wrap gap-2">
           <Button
             variant={hideDone ? "default" : "outline"}
@@ -157,9 +251,9 @@ export function RoadmapView({ roadmap }: { roadmap: Roadmap }) {
         {blocks}
         {!blocks.some(Boolean) && (
           <p className="py-12 text-center text-muted-foreground">
-            {hideDone && !q
+            {hideDone && !q && difficulty === "All"
               ? "Everything here is done. Nice work."
-              : "Nothing matches. Try a different search."}
+              : "Nothing matches. Try a different search or filter."}
           </p>
         )}
       </div>
