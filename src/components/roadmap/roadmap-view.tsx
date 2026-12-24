@@ -181,7 +181,7 @@ export function RoadmapView({
         <div
           role="tablist"
           aria-label={`${roadmap.title} sections`}
-          className="-mb-1 flex gap-1 overflow-x-auto border-b"
+          className="-mb-1 flex gap-1 overflow-x-auto shadow-[inset_0_-1px_0_var(--border)]"
         >
           {sections.map((s) => {
             const selected = s.id === section.id;
@@ -193,7 +193,7 @@ export function RoadmapView({
                 aria-selected={selected}
                 onClick={() => setActiveId(s.id)}
                 className={cn(
-                  "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-sm text-muted-foreground hover:text-foreground",
+                  "flex items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3.5 py-2.5 text-sm text-muted-foreground hover:text-foreground",
                   selected &&
                     "border-primary font-medium text-foreground hover:text-foreground",
                 )}
