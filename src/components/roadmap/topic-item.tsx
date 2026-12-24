@@ -20,22 +20,32 @@ export function TopicItem({
   onToggle: () => void;
 }) {
   return (
-    <label
-      htmlFor={id}
-      className="flex cursor-pointer gap-3 border-b px-4 py-3 last:border-b-0 hover:bg-muted/60 sm:px-5"
+    <div
+      className={cn(
+        "relative flex gap-3 border-b px-4 py-3 last:border-b-0 sm:px-5",
+        noteHref && "hover:bg-muted/60",
+      )}
     >
       <Checkbox
         id={id}
         checked={ready && done}
         onCheckedChange={onToggle}
+        aria-label={`Mark "${topic.title}" as done`}
         className={cn(
-          "mt-0.5 size-5 rounded-md transition-opacity [&_svg]:size-3.5",
+          "z-10 mt-0.5 size-5 cursor-pointer rounded-md transition-opacity [&_svg]:size-3.5",
           !ready && "opacity-0",
         )}
       />
       <span className="min-w-0 flex-1">
         <span className="block text-[15px]">
-          {topic.title}
+          {noteHref ? (
+            // The ::after overlay makes the whole row open the note.
+            <Link href={noteHref} className="after:absolute after:inset-0">
+              {topic.title}
+            </Link>
+          ) : (
+            topic.title
+          )}
           {ready && done && (
             <CircleCheck
               className="ml-2 inline size-4 align-text-bottom text-primary"
@@ -57,14 +67,14 @@ export function TopicItem({
         )}
       </span>
       {noteHref && (
-        <Link
-          href={noteHref}
-          className="inline-flex h-fit shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-[13px] text-primary hover:bg-accent dark:text-accent-foreground"
+        <span
+          aria-hidden="true"
+          className="inline-flex h-fit shrink-0 items-center gap-1.5 px-2 py-1 text-[13px] text-primary dark:text-accent-foreground"
         >
-          <BookOpen className="size-3.5" aria-hidden="true" />
+          <BookOpen className="size-3.5" />
           Notes
-        </Link>
+        </span>
       )}
-    </label>
+    </div>
   );
 }
