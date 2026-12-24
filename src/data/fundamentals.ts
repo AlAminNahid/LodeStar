@@ -4,7 +4,7 @@ export const fundamentals: Roadmap = {
   slug: "fundamentals",
   title: "Programming Fundamentals",
   description:
-    "The 13 building blocks every programmer needs, from thinking through a problem to object oriented programming.",
+    "The 14 building blocks every programmer needs, from your first program to object oriented programming.",
   icon: "code",
   status: "live",
   sections: [
@@ -13,6 +13,25 @@ export const fundamentals: Roadmap = {
       name: "Topics",
       kind: "topics",
       groups: [
+        {
+          id: "what-is-programming",
+          title: "What is programming?",
+          items: [
+            {
+              id: "what-is-a-program",
+              title: "What is a program?",
+            },
+            {
+              id: "what-is-a-programming-language",
+              title: "What is a programming language?",
+            },
+            {
+              id: "how-code-runs-compilers-and-interpreters",
+              title: "How code runs: compilers and interpreters",
+            },
+            { id: "your-first-program", title: "Your first C++ program" },
+          ],
+        },
         {
           id: "problem-solving-fundamentals",
           title: "Problem-solving fundamentals",
