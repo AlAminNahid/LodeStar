@@ -16,8 +16,11 @@ You judge a book by its cover and back-cover blurb before you open it: the title
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Learn HTML for Beginners | Lodestar</title>
-  <meta name="description" content="A friendly introduction to HTML: tags, links, images, lists, tables and forms, with simple examples." />
+  <title>Learn HTML for Beginners | Trailnotes</title>
+  <meta
+    name="description"
+    content="A friendly introduction to HTML: tags, links, images, lists, tables and forms, with simple examples."
+  />
   <link rel="canonical" href="https://example.com/learn-html" />
   <link rel="icon" href="/favicon.ico" />
   <link rel="stylesheet" href="/styles.css" />
@@ -76,7 +79,8 @@ The little icon on the browser tab:
 
 ```html
 <link rel="icon" href="/favicon.ico" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png" />   <!-- the icon on an iPhone home screen -->
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<!-- the icon on an iPhone home screen -->
 ```
 
 ### Stylesheets and scripts
@@ -99,7 +103,10 @@ When someone pastes your link into WhatsApp, LinkedIn, Slack or X, the app build
 
 ```html
 <meta property="og:title" content="Learn HTML for Beginners" />
-<meta property="og:description" content="A friendly introduction to HTML with simple examples." />
+<meta
+  property="og:description"
+  content="A friendly introduction to HTML with simple examples."
+/>
 <meta property="og:image" content="https://example.com/images/html-cover.png" />
 <meta property="og:url" content="https://example.com/learn-html" />
 <meta property="og:type" content="article" />
@@ -128,13 +135,13 @@ You can describe your content in a way that machines understand even better, usi
 
 ```html
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "Learn HTML for Beginners",
-  "datePublished": "2026-12-20",
-  "author": { "@type": "Person", "name": "Asha" }
-}
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Learn HTML for Beginners",
+    "datePublished": "2026-12-20",
+    "author": { "@type": "Person", "name": "Asha" }
+  }
 </script>
 ```
 

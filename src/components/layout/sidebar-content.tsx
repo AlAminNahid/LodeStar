@@ -20,7 +20,7 @@ export function SidebarContent({
         <LogoMark />
         <span>
           <b className="block text-lg font-semibold leading-tight tracking-tight">
-            Lodestar
+            Trailnotes
           </b>
           <small className="text-xs text-muted-foreground">
             Know what to learn next

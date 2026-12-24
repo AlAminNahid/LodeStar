@@ -1,8 +1,8 @@
-# Lodestar
+# Trailnotes
 
 Know exactly what to study next.
 
-Lodestar is a developer learning site that puts two things in one place:
+Trailnotes is a developer learning site that puts two things in one place:
 
 - **Roadmaps.** Every topic and subtopic you need to learn, in the right order, with practice problems linked to LeetCode.
 - **Notes.** A short, easy-to-read note for each topic that explains the concept in plain words, with a small example. Programming Fundamentals examples use C++.

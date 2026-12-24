@@ -9,9 +9,9 @@ export function Hero({ live }: { live: RoadmapSummary[] }) {
           Know exactly what to study next.
         </h1>
         <p className="max-w-xl text-base text-muted-foreground">
-          Lodestar gives you a clear roadmap of every topic, in the right order,
-          with short, easy notes that explain each concept. Learn, check it off
-          and track your progress, all in one place.
+          Trailnotes gives you a clear roadmap of every topic, in the right
+          order, with short, easy notes that explain each concept. Learn, check
+          it off and track your progress, all in one place.
         </p>
         <ContinueButton live={live} />
       </div>
@@ -21,13 +21,21 @@ export function Hero({ live }: { live: RoadmapSummary[] }) {
         aria-hidden="true"
       >
         <path
-          d="M36 8 L41.5 30.5 L64 36 L41.5 41.5 L36 64 L30.5 41.5 L8 36 L30.5 30.5 Z"
+          d="M16 8H45L58 21V64H16Z M45 8V21H58"
           fill="none"
           stroke="currentColor"
           strokeWidth="2.5"
           strokeLinejoin="round"
         />
-        <circle cx="36" cy="36" r="4" fill="currentColor" />
+        <path
+          d="M27 50C27 39 47 43 47 32"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+        <circle cx="27" cy="50" r="4" fill="currentColor" />
+        <circle cx="47" cy="32" r="4" fill="currentColor" />
       </svg>
     </section>
   );

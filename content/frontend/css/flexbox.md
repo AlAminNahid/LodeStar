@@ -56,31 +56,61 @@ flex-direction: row (default)        flex-direction: column
 ### `flex-direction`
 
 ```css
-.row { flex-direction: row; }              /* default */
-.row { flex-direction: row-reverse; }
-.row { flex-direction: column; }
-.row { flex-direction: column-reverse; }
+.row {
+  flex-direction: row;
+} /* default */
+.row {
+  flex-direction: row-reverse;
+}
+.row {
+  flex-direction: column;
+}
+.row {
+  flex-direction: column-reverse;
+}
 ```
 
 ### `justify-content`: along the **main** axis
 
 ```css
-.row { justify-content: flex-start; }      /* default: packed at the start */
-.row { justify-content: center; }          /* packed in the middle */
-.row { justify-content: flex-end; }        /* packed at the end */
-.row { justify-content: space-between; }   /* first and last at the edges, equal gaps between */
-.row { justify-content: space-around; }    /* equal space around each item */
-.row { justify-content: space-evenly; }    /* exactly equal gaps everywhere */
+.row {
+  justify-content: flex-start;
+} /* default: packed at the start */
+.row {
+  justify-content: center;
+} /* packed in the middle */
+.row {
+  justify-content: flex-end;
+} /* packed at the end */
+.row {
+  justify-content: space-between;
+} /* first and last at the edges, equal gaps between */
+.row {
+  justify-content: space-around;
+} /* equal space around each item */
+.row {
+  justify-content: space-evenly;
+} /* exactly equal gaps everywhere */
 ```
 
 ### `align-items`: along the **cross** axis
 
 ```css
-.row { align-items: stretch; }       /* default: items grow to fill the cross axis */
-.row { align-items: flex-start; }
-.row { align-items: center; }        /* centred on the cross axis */
-.row { align-items: flex-end; }
-.row { align-items: baseline; }      /* line up the text baselines */
+.row {
+  align-items: stretch;
+} /* default: items grow to fill the cross axis */
+.row {
+  align-items: flex-start;
+}
+.row {
+  align-items: center;
+} /* centred on the cross axis */
+.row {
+  align-items: flex-end;
+}
+.row {
+  align-items: baseline;
+} /* line up the text baselines */
 ```
 
 A way to remember: **`justify-` is for the main axis, and `align-` is for the cross axis.** In a column, they swap their visual directions.
@@ -90,8 +120,8 @@ A way to remember: **`justify-` is for the main axis, and `align-` is for the cr
 ```css
 .center {
   display: flex;
-  justify-content: center;   /* horizontal centre in a row */
-  align-items: center;       /* vertical centre in a row */
+  justify-content: center; /* horizontal centre in a row */
+  align-items: center; /* vertical centre in a row */
   min-height: 100vh;
 }
 ```
@@ -103,7 +133,10 @@ Whatever is inside is centred in both directions.
 Space between items, without margins:
 
 ```css
-.row { display: flex; gap: 16px; }
+.row {
+  display: flex;
+  gap: 16px;
+}
 ```
 
 ### `flex-wrap`
@@ -111,7 +144,9 @@ Space between items, without margins:
 By default, all items squeeze onto **one line**, even if they get tiny. To let them move onto new lines:
 
 ```css
-.row { flex-wrap: wrap; }
+.row {
+  flex-wrap: wrap;
+}
 ```
 
 With wrapping, `align-content` controls how the multiple lines are spaced.
@@ -129,9 +164,15 @@ These decide how items share space.
 They are usually written together as `flex`:
 
 ```css
-.item { flex: 1; }     /* grow equally to share the free space */
-.wide { flex: 2; }     /* takes twice as much of the free space as flex: 1 */
-.fixed { flex: 0 0 200px; }   /* do not grow, do not shrink, start at 200px */
+.item {
+  flex: 1;
+} /* grow equally to share the free space */
+.wide {
+  flex: 2;
+} /* takes twice as much of the free space as flex: 1 */
+.fixed {
+  flex: 0 0 200px;
+} /* do not grow, do not shrink, start at 200px */
 ```
 
 Example: a sidebar with a main area.
@@ -144,9 +185,16 @@ Example: a sidebar with a main area.
 ```
 
 ```css
-.layout  { display: flex; gap: 20px; }
-aside    { flex: 0 0 240px; }    /* always 240px wide */
-main     { flex: 1; }            /* takes everything that is left */
+.layout {
+  display: flex;
+  gap: 20px;
+}
+aside {
+  flex: 0 0 240px;
+} /* always 240px wide */
+main {
+  flex: 1;
+} /* takes everything that is left */
 ```
 
 ### `align-self`
@@ -154,7 +202,9 @@ main     { flex: 1; }            /* takes everything that is left */
 Overrides `align-items` for one item:
 
 ```css
-.special { align-self: flex-end; }
+.special {
+  align-self: flex-end;
+}
 ```
 
 ### `order`
@@ -165,7 +215,7 @@ Changes the visual order without changing the HTML. Use with care, because keybo
 
 ```html
 <nav class="nav">
-  <a class="logo" href="/">Lodestar</a>
+  <a class="logo" href="/">Trailnotes</a>
   <a href="/docs">Docs</a>
   <a href="/blog">Blog</a>
   <a class="login" href="/login">Log in</a>
@@ -173,8 +223,15 @@ Changes the visual order without changing the HTML. Use with care, because keybo
 ```
 
 ```css
-.nav   { display: flex; align-items: center; gap: 16px; padding: 12px 20px; }
-.login { margin-left: auto; }    /* an auto margin pushes this item to the far end */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+}
+.login {
+  margin-left: auto;
+} /* an auto margin pushes this item to the far end */
 ```
 
 `margin-left: auto` on one item takes all the free space on its left, which pushes it (and any after it) to the end. It is a neat trick.
@@ -182,15 +239,21 @@ Changes the visual order without changing the HTML. Use with care, because keybo
 ## A wrapping card layout
 
 ```css
-.cards { display: flex; flex-wrap: wrap; gap: 16px; }
-.card  { flex: 1 1 250px; }    /* start at 250px, grow to fill, shrink if needed */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.card {
+  flex: 1 1 250px;
+} /* start at 250px, grow to fill, shrink if needed */
 ```
 
 Cards sit side by side while there is room, and wrap onto a new line when the screen is narrower than that, with no media query needed.
 
 ## Flexbox is one-dimensional
 
-Flexbox arranges items along **one axis** at a time (a row or a column). It can wrap onto more lines, but each line is independent, so columns do not line up from one row to the next. For layouts that need **rows and columns together**, use *CSS Grid* (the next note). A good rule of thumb:
+Flexbox arranges items along **one axis** at a time (a row or a column). It can wrap onto more lines, but each line is independent, so columns do not line up from one row to the next. For layouts that need **rows and columns together**, use _CSS Grid_ (the next note). A good rule of thumb:
 
 - **Flexbox:** arranging items in a line (navigation bars, button groups, centring, small components).
 - **Grid:** laying out the whole page or any two-dimensional structure.

@@ -49,7 +49,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Lodestar theme: neutral surfaces, purple accent (Pathfinder palette)
+/* Trailnotes theme: neutral surfaces, purple accent (Pathfinder palette)
    purple-50  oklch(0.952 0.023 289)   purple-100 oklch(0.858 0.059 288)
    purple-200 oklch(0.764 0.095 288)   purple-400 oklch(0.623 0.150 285)
    purple-600 oklch(0.481 0.166 282)   purple-800 oklch(0.386 0.136 282) */

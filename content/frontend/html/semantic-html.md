@@ -60,19 +60,19 @@ It looks identical in the browser, but now every part has a role.
 
 ## The main semantic elements
 
-| Element | Meaning | Notes |
-| --- | --- | --- |
-| `<header>` | Introductory content for a page or a section | Often has a logo, a title and navigation |
-| `<nav>` | A block of **major** navigation links | Not for every group of links |
-| `<main>` | The main content that is **unique to this page** | Only one visible `<main>` per page |
-| `<section>` | A themed group of content, usually with a heading | "Features", "Pricing" |
-| `<article>` | A **self-contained** piece that makes sense on its own | A blog post, a news story, a comment, a product card |
-| `<aside>` | Content **related but not central** | A sidebar, a related-links box |
-| `<footer>` | Closing content for a page or a section | Author, copyright, links |
-| `<figure>` and `<figcaption>` | A picture, diagram or code with a caption | |
-| `<time datetime="2026-12-20">` | A date or time in a machine-readable form | |
-| `<address>` | Contact information for the page or article author | |
-| `<h1>` to `<h6>` | The outline of headings | |
+| Element                        | Meaning                                                | Notes                                                |
+| ------------------------------ | ------------------------------------------------------ | ---------------------------------------------------- |
+| `<header>`                     | Introductory content for a page or a section           | Often has a logo, a title and navigation             |
+| `<nav>`                        | A block of **major** navigation links                  | Not for every group of links                         |
+| `<main>`                       | The main content that is **unique to this page**       | Only one visible `<main>` per page                   |
+| `<section>`                    | A themed group of content, usually with a heading      | "Features", "Pricing"                                |
+| `<article>`                    | A **self-contained** piece that makes sense on its own | A blog post, a news story, a comment, a product card |
+| `<aside>`                      | Content **related but not central**                    | A sidebar, a related-links box                       |
+| `<footer>`                     | Closing content for a page or a section                | Author, copyright, links                             |
+| `<figure>` and `<figcaption>`  | A picture, diagram or code with a caption              |                                                      |
+| `<time datetime="2026-12-20">` | A date or time in a machine-readable form              |                                                      |
+| `<address>`                    | Contact information for the page or article author     |                                                      |
+| `<h1>` to `<h6>`               | The outline of headings                                |                                                      |
 
 ## Choosing between `section`, `article` and `div`
 
@@ -89,7 +89,7 @@ Ask these questions:
 ```html
 <body>
   <header>
-    <h1>Lodestar Cafe</h1>
+    <h1>Trailnotes Cafe</h1>
     <nav aria-label="Main">...</nav>
   </header>
 
@@ -113,7 +113,7 @@ Ask these questions:
   </main>
 
   <footer>
-    <p>&copy; 2026 Lodestar Cafe</p>
+    <p>&copy; 2026 Trailnotes Cafe</p>
   </footer>
 </body>
 ```
@@ -123,8 +123,10 @@ Ask these questions:
 The same idea applies to small things, such as buttons.
 
 ```html
-<button type="button">Add to cart</button>      <!-- a real button -->
-<div class="btn" onclick="add()">Add to cart</div>   <!-- looks the same, but is not a button -->
+<button type="button">Add to cart</button>
+<!-- a real button -->
+<div class="btn" onclick="add()">Add to cart</div>
+<!-- looks the same, but is not a button -->
 ```
 
 A real `<button>` gives you for free:
@@ -138,7 +140,7 @@ A `<div>` has none of these, so you would have to rebuild them by hand, and many
 
 ## Why it is worth it
 
-- **Accessibility.** Screen readers list *landmarks* (header, navigation, main, footer) so users can jump to the part they want, and they announce lists, headings and buttons correctly.
+- **Accessibility.** Screen readers list _landmarks_ (header, navigation, main, footer) so users can jump to the part they want, and they announce lists, headings and buttons correctly.
 - **Search engines** can better understand the structure and importance of your content. (It helps, but it is not a magic ranking switch.)
 - **Easier to read and maintain.** `<nav>` tells the next developer more than `<div class="n1">`.
 - **Free browser features,** such as reader modes, keyboard behaviour and default styles.

@@ -18,16 +18,16 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Lodestar · Know exactly what to study next",
-    template: "%s · Lodestar",
+    default: "Trailnotes · Know exactly what to study next",
+    template: "%s · Trailnotes",
   },
   description:
     "A developer roadmap with easy, beginner-friendly notes: every topic and practice problem in the right order, plus progress tracking, all in one place.",
-  applicationName: "Lodestar",
+  applicationName: "Trailnotes",
   openGraph: {
-    title: "Lodestar",
+    title: "Trailnotes",
     description: "Know exactly what to study next.",
-    siteName: "Lodestar",
+    siteName: "Trailnotes",
     type: "website",
   },
 };
