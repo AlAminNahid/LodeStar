@@ -18,16 +18,14 @@ export function ProblemItem({
   onToggle: () => void;
 }) {
   return (
-    <label
-      htmlFor={id}
-      className="flex cursor-pointer items-center gap-3 border-b px-4 py-3 last:border-b-0 hover:bg-muted/60 sm:px-5"
-    >
+    <div className="flex items-center gap-3 border-b px-4 py-3 last:border-b-0 sm:px-5">
       <Checkbox
         id={id}
         checked={ready && done}
         onCheckedChange={onToggle}
+        aria-label={`Mark "${problem.title}" as done`}
         className={cn(
-          "size-5 rounded-md transition-opacity [&_svg]:size-3.5",
+          "size-5 cursor-pointer rounded-md transition-opacity [&_svg]:size-3.5",
           !ready && "opacity-0",
         )}
       />
@@ -57,6 +55,6 @@ export function ProblemItem({
         Open{problem.premium ? " (premium)" : ""}
         <ArrowUpRight className="size-3.5" aria-hidden="true" />
       </a>
-    </label>
+    </div>
   );
 }
