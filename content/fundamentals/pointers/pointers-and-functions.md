@@ -1,106 +1,110 @@
 ---
 title: Pointers and functions
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Passing a pointer to a function gives the function the **address** of your variable, so it can change the original. It is also how functions receive arrays.
+Passing an address to a function lets it read or change the caller's data without copying it.
 
-## Think of giving someone your address
-
-If you give a friend a photocopy of your notes, they can only scribble on the copy. But if you give them your address, they can visit and change the real thing. That is what passing a pointer does.
-
-You already saw one way to change the original, passing by reference with `&`. A pointer does the same job in a more explicit way, and it is the only way in C.
-
-## Passing a pointer
-
-The function takes a pointer as its parameter. The caller sends the address of the variable using `&`. Inside the function, `*` follows the pointer to the real variable:
+## The pointer is copied, the target is not
 
 ```cpp
-void addOne(int* p) {
-    *p = *p + 1;       // change the value at that address
+#include <iostream>
+using namespace std;
+
+void increase(int* p) {
+    if (p != nullptr) {
+        (*p)++;               // change what p points to
+    }
 }
 
-int n = 5;
-addOne(&n);            // send the address of n; now n is 6
+int main() {
+    int score = 10;
+    increase(&score);         // pass the address
+    cout << score << endl;
+    return 0;
+}
 ```
 
-## A classic example: swapping two values
+```text
+11
+```
 
-A function cannot swap two ordinary parameters, because it only has copies. With pointers, it swaps the real variables:
+## Swapping with pointers
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 void swapValues(int* a, int* b) {
-    int temp = *a;      // keep a copy of what a points to
-    *a = *b;            // put b's value into a's variable
-    *b = temp;          // put the saved value into b's variable
-}
-
-int sum(const int* items, int size) {
-    int total = 0;
-    for (int i = 0; i < size; i++) {
-        total += items[i];
-    }
-    return total;
+    int temp = *a;
+    *a = *b;
+    *b = temp;
 }
 
 int main() {
-    int x = 3, y = 7;
+    int x = 1, y = 2;
     swapValues(&x, &y);
-    cout << x << " " << y << endl;     // 7 3
-
-    int nums[3] = {1, 2, 3};
-    cout << sum(nums, 3) << endl;      // 6
+    cout << x << " " << y << endl;
     return 0;
 }
 ```
 
-It prints `7 3`, then `6`.
+```text
+2 1
+```
 
-## Arrays and functions
-
-When you pass an array to a function, what really goes in is a **pointer to the first item**. The array is not copied. That is fast, but it has two consequences:
-
-- The function **can change** the original array's items.
-- The function does **not know the size**, so you pass the size as a separate argument, like `size` above.
-
-Writing the parameter as `const int* items` promises that the function will only read the items, not change them.
-
-## Pointer or reference?
-
-| | Pointer (`int* p`) | Reference (`int& r`) |
-| --- | ------------------ | -------------------- |
-| Can be null | yes | no |
-| Can point elsewhere later | yes | no |
-| How you use it | `*p` | just `r` |
-
-For simple "change this variable" jobs in C++, a reference is neater. Use a pointer when the value might be missing (`nullptr`), or when working with arrays or older code.
-
-## A function that may get nothing
-
-Because a pointer can be null, a function that accepts one should check it:
+## Arrays arrive as pointers
 
 ```cpp
-void addOne(int* p) {
-    if (p == nullptr) return;     // nothing to do
-    *p = *p + 1;
+#include <iostream>
+using namespace std;
+
+int total(const int* data, int size) {
+    int sum = 0;
+    for (int i = 0; i < size; i++) sum += data[i];
+    return sum;
+}
+
+int main() {
+    int values[] = {5, 10, 15};
+    cout << total(values, 3) << endl;
+    return 0;
 }
 ```
 
-## One serious warning
+```text
+30
+```
 
-Never **return** the address of a local variable. When the function ends, its local variables are gone, and the pointer would aim at memory that is no longer yours. Your compiler usually warns about this.
+The function has no way to know the length, so you pass it. `const` promises the data will not be changed.
+
+## Changing the pointer itself
+
+A pointer is passed **by value**. Assigning a new address inside the function does not affect the caller. To change the caller's pointer, pass `int*&` (a reference to a pointer) or `int**`.
+
+## Pointer or reference?
+
+| | Reference `T&` | Pointer `T*` |
+| --- | --- | --- |
+| Can be "nothing" | No | Yes (`nullptr`) |
+| Can be re-pointed | No | Yes |
+| Syntax | Like a normal variable | Needs `*` and `&` |
+
+**Use a reference by default.** Use a pointer when "no object" is a meaningful choice, or when an existing interface requires it.
+
+## Returning pointers
+
+It is safe to return a pointer into data that outlives the function, such as an element of the caller's array. Never return the address of a local variable.
 
 ## Common mistakes
 
-- **Forgetting the `&`** when calling, or the `*` inside the function.
-- **Forgetting to pass the size** of an array.
-- **Returning a pointer to a local variable.**
-- **Following a null pointer.**
+- **Passing the value instead of the address:** `increase(score)`.
+- **Writing `*p++`** when you meant `(*p)++`.
+- **Not checking for `nullptr`** when the caller may pass it.
 
 ## Check yourself
 
-Why can `swapValues(int* a, int* b)` swap your variables, while a version with `int a, int b` cannot?
+1. Write a function that sets two variables to zero through pointers.
+2. Return a pointer to the largest element of an array.
+3. Why can a function not find the size of an array from its pointer?

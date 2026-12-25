@@ -1,27 +1,12 @@
 ---
 title: String fundamentals
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-The `string` type is C++'s friendly way to handle text. It grows and shrinks by itself, remembers its own length, and works with the normal operators, so you rarely have to worry about the details you saw with character arrays.
-
-## Think of a stretchy ribbon
-
-A character array is a ribbon of fixed length. A `string` is a stretchy ribbon: you can lengthen it, shorten it, and cut it, and it handles the room for you.
+`std::string` is the standard C++ type for text. It stores characters in memory that it manages itself, so it can grow, be copied and be compared like any other value.
 
 ## The basics
-
-To use it, add `#include <string>`. After that, it behaves like any other variable:
-
-- **Make one:** `string s = "Hello";`
-- **Join:** `s + " there"` makes a new string. `s += "!"` adds to the end of `s`.
-- **Compare:** `==`, `!=`, `<` and `>` all work, and compare the text. `<` follows alphabetical order.
-- **Length:** `s.length()` or `s.size()`. They are the same.
-- **Empty check:** `s.empty()` is `true` when the string has no characters.
-- **One character:** `s[0]` is the first. `s.at(0)` also gives the first, but it **checks the index** and stops the program with an error if it is out of range. `s[10]` on a short string does not check, and is undefined.
-
-## An example
 
 ```cpp
 #include <iostream>
@@ -29,67 +14,84 @@ To use it, add `#include <string>`. After that, it behaves like any other variab
 using namespace std;
 
 int main() {
-    string s = "Hello";
-    s += ", world";                          // add to the end
-    cout << s << endl;                       // Hello, world
-    cout << s.length() << " " << s.size() << endl;   // 12 12
-
-    cout << s[0] << s.at(4) << endl;         // Ho  (first and fifth letters)
-
-    cout << boolalpha;
-    cout << (s == "Hello, world") << endl;   // true
-
-    string a = "apple", b = "banana";
-    cout << (a < b) << endl;                 // true (apple comes before banana)
-
-    string empty;
-    cout << empty.empty() << endl;           // true
+    string s = "hello";
+    cout << s.size() << endl;          // same as length()
+    cout << s[0] << s.back() << endl;
+    s += " world";
+    cout << s << endl;
+    cout << boolalpha << s.empty() << endl;
+    cout << (s == "hello world") << endl;
     return 0;
 }
 ```
 
-## Reading strings
-
-There are two ways to read text, and they behave differently:
-
-- **`cin >> s`** reads **one word**. It stops at the first space.
-- **`getline(cin, s)`** reads the **whole line**, spaces included.
-
-If the user types `Ada Lovelace`, then `cin >> s` gives `Ada`, and `getline(cin, s)` gives `Ada Lovelace`.
-
-## A famous trap
-
-If you read a number with `cin >> age`, the new line the user pressed afterwards stays waiting. A following `getline` reads that leftover new line, and returns an **empty** string at once. The fix is to throw the leftover away first:
-
-```cpp
-cin >> age;
-cin.ignore();              // discard the leftover new line
-getline(cin, name);        // now it reads the real line
+```text
+5
+ho
+hello world
+false
+true
 ```
 
-## Strings versus character arrays
+## Looping over a string
 
-| | `string` | `char` array |
-| --- | -------- | ------------ |
-| Size | grows by itself | fixed |
-| Compare | `==` works | needs `strcmp` |
-| Copy | `=` works | needs `strcpy` |
-| Safety | much safer | easy to overflow |
+```cpp
+#include <iostream>
+#include <string>
+using namespace std;
 
-When you need the older style, `s.c_str()` gives a C-style text that you can pass to old functions.
+int main() {
+    string s = "abc";
+    for (char& c : s) {       // & lets us change each character
+        c = c - 'a' + 'A';
+    }
+    cout << s << endl;
+    return 0;
+}
+```
 
-## Good to know
+```text
+ABC
+```
 
-- Strings are made of `char` values, so everything you know about characters still applies to each letter.
-- `+` joins two strings, but at least one side must be a `string`. `"a" + "b"` is an error, but `string("a") + "b"` works.
+## Reading input
+
+```cpp
+cin >> word;          // one word
+getline(cin, line);   // a full line
+```
+
+## Text is not numbers
+
+`"10" + "20"` as strings gives `"1020"`. Convert first with `stoi` or `stod`, and go back with `to_string`.
+
+## Passing to functions
+
+`const string&` reads without copying. Use `string&` only when the function should change it.
+
+## Versus character arrays
+
+| | `std::string` | `char[]` |
+| --- | --- | --- |
+| Grows automatically | Yes | No |
+| Compare with `==` | Works | Compares addresses |
+| Copy with `=` | Works | Not allowed |
+| Overflow risk | Much lower | High |
+
+`s.c_str()` gives a C-style view when an older function needs one. It is only valid while the string is unchanged and alive.
+
+## Going deeper
+
+`size()` returns an unsigned type and counts bytes, not visible characters. So `s.size() - 1` on an empty string is enormous, and non-English text reports more than you would count. Check `empty()` first.
 
 ## Common mistakes
 
-- **Using `cin >> s` for a full name.** You only get the first word.
-- **Forgetting `cin.ignore()`** after reading a number and before `getline`.
-- **Using `s[i]` with a bad index.** Use `at()` while you are learning, so mistakes show up as errors.
-- **Joining two plain texts with `+`.**
+- **Indexing past the end.** `at()` checks, `[]` does not.
+- **Using `'...'` for a string.**
+- **Mixing `>>` and `getline`** without discarding the leftover newline.
 
 ## Check yourself
 
-If `string s = "code";`, what are `s.length()` and `s[1]`? What would `s.at(10)` do?
+1. Count the spaces in a line.
+2. Reverse a string.
+3. Check whether a word is a palindrome.

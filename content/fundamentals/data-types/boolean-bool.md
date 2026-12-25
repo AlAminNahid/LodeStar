@@ -1,25 +1,16 @@
 ---
 title: Boolean (bool)
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A `bool` can hold only two values: `true` or `false`. It answers a yes or no question.
+A `bool` has exactly two values: `true` and `false`. It represents the answer to a yes or no question. The name honours George Boole, who developed the algebra of logic.
 
-## Think of a light switch
+Every decision a program makes comes down to a boolean.
 
-A switch is either on or off, with nothing in between. A `bool` is that: it is on (`true`) or off (`false`). Booleans are named after George Boole, who studied this kind of two-state logic.
+## Where booleans come from
 
-## Where they come from
-
-You will rarely type `true` or `false` directly. Most of the time a `bool` is the **result of a comparison**:
-
-- `age >= 18` is `true` if the age is 18 or more, otherwise `false`.
-- `score == 100` is `true` only when the score is exactly 100.
-
-Programs use these answers to make decisions, such as "if the user is an adult, show this page".
-
-## An example
+Mostly from **comparisons**:
 
 ```cpp
 #include <iostream>
@@ -27,34 +18,83 @@ using namespace std;
 
 int main() {
     int age = 20;
-    bool isAdult = age >= 18;       // the comparison gives true or false
+    bool isAdult = age >= 18;
+    bool isTeen = age >= 13 && age <= 19;   // && means "and"
 
-    cout << isAdult << endl;                 // 1
-    cout << boolalpha << isAdult << endl;    // true
+    cout << isAdult << " " << isTeen << endl;
+    cout << boolalpha << isAdult << " " << isTeen << endl;
     return 0;
 }
 ```
 
-It prints `1`, then `true`.
+```text
+1 0
+true false
+```
 
-## Why 1 and not true?
+Internally `true` converts to `1` and `false` to `0`. `boolalpha` makes `cout` show words.
 
-Inside the computer, `true` is stored as `1` and `false` as `0`. By default `cout` shows those numbers. Adding `boolalpha` tells `cout` to show the words instead. Both are the same value, only shown differently.
+## Numbers as conditions
 
-## A useful trick
+Where a condition is expected, zero counts as `false` and **any other number** counts as `true`, including negative ones. Pointers work the same way: a null pointer is `false`.
 
-In C++, any number can also act as a boolean: `0` counts as `false`, and every other number counts as `true`. You will see this in the topics about conditions. For now, remember that `0` means false.
+## Write them well
 
-## Good to know
+Name a boolean as a question that reads naturally: `isEmpty`, `hasPaid`, `canDelete`. Prefer positive names. `if (!isNotReady)` forces the reader to untangle two negatives.
 
-- **Name them like a question.** `isAdult`, `hasPassed` and `isEmpty` read naturally.
-- A `bool` is small. It takes just 1 byte.
+Do not compare a boolean with `true` or `false`:
+
+```cpp
+if (isReady == true)   // noisy
+if (isReady)           // clear
+if (!isReady)          // "if not ready"
+```
+
+And do not use `if` just to produce a boolean:
+
+```cpp
+bool passed;
+if (mark >= 40) passed = true;
+else passed = false;
+
+bool passedAlso = mark >= 40;   // the same thing
+```
+
+## Going deeper: flags
+
+A boolean that records that something happened is called a **flag**:
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+    int numbers[] = {3, 8, 5};
+    bool foundEven = false;
+    for (int n : numbers) {
+        if (n % 2 == 0) foundEven = true;
+    }
+    cout << boolalpha << foundEven << endl;
+    return 0;
+}
+```
+
+```text
+true
+```
+
+## From experience
+
+Be careful with functions that take several booleans, such as `createUser(true, false, true)`. No reader knows what that means. Named variables or an `enum` are far clearer.
 
 ## Common mistakes
 
-- **Using one `=` instead of two** in a comparison. `age = 18` stores 18 into `age`. `age == 18` asks whether it is 18.
-- **Writing `True` or `FALSE`.** C++ is case sensitive, so use `true` and `false`.
+- **Using `=` instead of `==`.** `if (age = 18)` stores 18 and is always true.
+- **Writing `True` or `FALSE`.** It must be `true` or `false`.
+- **Writing `10 < x < 20`.** C++ does not read this as a range. Write `x > 10 && x < 20`.
 
 ## Check yourself
 
-If `int x = 5;`, what is the value of `bool b = x > 10;`? Would it print as `0` or `1`?
+1. With `int x = 5;`, what is `x > 10`? What is `x != 10`?
+2. Rewrite `if (isValid == false)` cleanly.
+3. Why is `-3` treated as `true`?

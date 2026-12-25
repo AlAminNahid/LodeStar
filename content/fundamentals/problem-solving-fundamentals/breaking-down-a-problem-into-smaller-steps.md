@@ -1,66 +1,107 @@
 ---
 title: Breaking down a problem into smaller steps
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Breaking down a problem means splitting a big task into small steps that are each easy to do. Programmers do this all the time, because a big problem is hard to solve in one go, but a small step is not.
+**Decomposition** means splitting a large problem into smaller problems until each one is simple enough to solve directly. It is probably the most valuable skill in software engineering, because no one can hold a whole large system in their head at once.
 
-## Think of planning a trip
+## Think of planning a journey
 
-"Go on a holiday" is too big to act on. But "pick a place", "book tickets", "pack a bag" and "get to the airport" are all small and clear. You finish the trip by finishing the small steps, one at a time.
+"Go on holiday" is too big to act on. "Choose a place", "book the ticket", "pack" and "get to the airport" are not. "Pack" can be split again into clothes, documents and chargers. You stop splitting when the next action is obvious.
 
-A good small step has three qualities:
+## What a good step looks like
 
-- **It does one thing.** "Add the prices" is a good step. "Handle the order" is too big and unclear.
-- **You can tell when it is done.** There is a result you can check.
-- **It is in the right order.** You cannot pour the tea before you boil the water.
+- **It does one thing.** "Add up the prices" is good. "Handle the order" is not.
+- **It has a clear result** that you can check.
+- **It gets what it needs** from the input or from an earlier step.
 
-## An example
+## Top-down design
 
-> A shop adds up the prices of the items in an order. If the total is more than 100, the customer gets 10% off. Print the final price.
+Start with the whole task and keep refining:
 
-That sounds like one task, but it is really a few small ones:
+```text
+Produce a shop bill
+├── Collect the item prices
+├── Calculate the amount to pay
+│   ├── Add the prices to get the subtotal
+│   ├── Work out the discount
+│   └── Subtract the discount
+└── Show the bill
+```
 
-1. Get the prices.
-2. Add them to get the subtotal.
-3. If the subtotal is more than 100, work out 10% of it as a discount.
-4. Subtract the discount.
-5. Print the final price.
+The opposite direction, **bottom-up**, builds small useful pieces first and then combines them. Real work usually mixes the two.
 
-Each step is small and clear. Now writing the code is just turning each step into a line or two:
+## From steps to code
+
+> Add up the prices of an order. If the subtotal is over 100, give 10% off. Print the final price.
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    double a = 60, b = 70;               // step 1: the prices
-    double subtotal = a + b;             // step 2: add them (130)
+    double a = 60, b = 70;               // 1. collect the prices
+    double subtotal = a + b;             // 2. add them
     double discount = 0;
-    if (subtotal > 100) {                // step 3: big order? give 10% off
-        discount = subtotal * 0.10;      //         the discount is 13
+    if (subtotal > 100) {                // 3. work out the discount
+        discount = subtotal * 0.10;
     }
-    double total = subtotal - discount;  // step 4: subtract the discount
-    cout << total << endl;               // step 5: show the final price, 117
+    double total = subtotal - discount;  // 4. subtract it
+    cout << total << endl;               // 5. show the result
     return 0;
 }
 ```
 
-Notice that the code is almost a copy of the list. That is the goal. When your steps are clear, the code follows easily.
+```text
+117
+```
 
-## How to do it
+The code reads almost like the list of steps. That is the goal.
 
-- **Write the steps in plain sentences first.** Do this before any code. We will learn a neat way to do it later, called pseudocode.
-- **If a step still feels big, split it again.** Keep going until each step is obvious.
-- **Test with an example.** Walk through your steps with real numbers, as we did with `60` and `70`.
+## Going deeper: steps become functions
+
+Once you learn functions, each branch of the tree can become a named piece of code:
+
+```cpp
+#include <iostream>
+using namespace std;
+
+double discountFor(double subtotal) {
+    return subtotal > 100 ? subtotal * 0.10 : 0;
+}
+
+int main() {
+    double subtotal = 60 + 70;
+    cout << subtotal - discountFor(subtotal) << endl;
+    return 0;
+}
+```
+
+```text
+117
+```
+
+Now the discount rule lives in **one place**. You can test it alone and change it without touching the rest.
+
+## Three ways to split
+
+- **By time:** what happens first, second, third?
+- **By case:** what is different for a member and a guest?
+- **By data:** can I solve it for one item, then repeat for all?
+
+## From experience
+
+Do not build everything and then test it. Finish one small step, run it, check it, and move on. When something breaks, you know the fault is in the last few lines you wrote. This rhythm is the difference between steady progress and a long night of guessing.
 
 ## Common mistakes
 
-- **Steps that are too big.** "Calculate everything" tells you nothing about what to do.
-- **Forgetting a case.** What if the order is 100 or less? Our program handles it, because the discount stays `0`.
-- **Wrong order.** Check that each step has what it needs from the steps before it.
+- **Steps that are still big.** "Process the data" hides all the difficulty.
+- **Splitting into tiny trivia.** A step for every keystroke helps nobody.
+- **Forgetting a branch.** What happens when the subtotal is exactly 100?
 
 ## Check yourself
 
-Write the small steps for this task: "Find the larger of two numbers and print it." Aim for three or four steps, each one clear and simple.
+1. Break down "find the average mark of a class" into steps.
+2. In the shop example, what does a subtotal of exactly `100` pay? Is that what the statement said?
+3. Draw a top-down tree for a program that runs a simple quiz.

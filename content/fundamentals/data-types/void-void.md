@@ -1,63 +1,81 @@
 ---
 title: Void (void)
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-`void` means "nothing". Unlike the other types, it does not hold any value. It is used to say that something returns no result.
+`void` is the type that means **no value**. You cannot store anything in it. It exists so you can state clearly that something produces or expects nothing.
 
-## Think of a doorbell
+## Functions that only act
 
-When you press a doorbell, something happens (it rings), but you do not get anything back in your hand. A function that does a job and gives nothing back is like that, and its type is `void`.
-
-## Where you will see it
-
-You use `void` with **functions**. A function is a named block of code that does a task. You will learn them properly in a later topic, but the idea is simple. Some functions give a value back (like a calculator giving an answer). Some just do something (like printing a message).
+A **function** is a named block of code that does one job. Some compute a result and give it back. Others just perform an action. The second kind has the return type `void`.
 
 ```cpp
 #include <iostream>
 using namespace std;
 
-void sayHello() {                  // void: does a job, gives nothing back
-    cout << "Hello!" << endl;
+void printLine() {               // acts, returns nothing
+    cout << "----------" << endl;
 }
 
-int add(int a, int b) {            // int: gives a whole number back
+int add(int a, int b) {          // computes, returns an int
     return a + b;
 }
 
 int main() {
-    sayHello();                    // prints Hello!
-    cout << add(2, 3) << endl;     // prints 5
+    printLine();
+    cout << add(2, 3) << endl;
+    printLine();
     return 0;
 }
 ```
 
-It prints `Hello!`, then `5`.
+```text
+----------
+5
+----------
+```
 
-- `sayHello` is `void`. It prints something, but there is no answer to use afterwards.
-- `add` is `int`. It hands back a number that we can print or store.
+## `return` in a void function
+
+A `void` function ends by itself at its closing brace. A bare `return;` leaves early, which is useful for rejecting bad input:
+
+```cpp
+void printAge(int age) {
+    if (age < 0) return;         // nothing sensible to print
+    cout << age << endl;
+}
+```
+
+This pattern is called a **guard clause**. It keeps the main logic flat and readable.
 
 ## What you cannot do
 
-You cannot make a variable of type `void`, because there is nothing to store:
-
 ```cpp
-void x;    // error
+void x;                  // error: there is nothing to store
+int y = printLine();     // error: printLine gives nothing back
 ```
 
-You also cannot store the result of a `void` function, because it has no result.
+## Why `main` is not void
 
-## Good to know
+`main` returns an `int` to the operating system. `0` means success and anything else signals a failure, which scripts and other programs check. In C++, `void main()` is not valid, even though you may see it in old books.
 
-- You may have noticed `int main()`. The `int` means `main` returns a whole number to the system. That is why it ends with `return 0;`, where `0` means "everything went fine".
-- You do not need to write `return` in a `void` function.
+## Going deeper: `void*`
+
+`void*` is a pointer to memory of **unknown type**. It appears in low-level and C code. You must convert it to a real pointer type before using what it points to. In modern C++ you rarely need it, because templates do the job safely.
+
+## Design advice from experience
+
+Ask whether a function should **return** a result instead of printing it. A function that returns a total can be printed, saved, tested or added to something else. A `void` function that prints the total can only print.
 
 ## Common mistakes
 
-- **Trying to use the result of a `void` function.** For example, `int x = sayHello();` does not work.
-- **Declaring a variable as `void`.**
+- **Using the result of a `void` function.**
+- **Printing when you should return.**
+- **Declaring `void main()`.**
 
 ## Check yourself
 
-If you write a function that prints today's date on the screen, should its type be `void` or `int`? Why?
+1. Should a function that shows today's date be `void`? What about one that works out an age?
+2. What does `return;` do inside a `void` function?
+3. Turn a function that prints the square of a number into one that returns it.

@@ -1,89 +1,115 @@
 ---
 title: Loop control statements
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Loop control statements change how a loop runs from the inside. The two you need are `break`, which stops the loop completely, and `continue`, which skips the rest of the current round.
+Sometimes a loop should not run its normal course. C++ gives you `break`, `continue` and, inside functions, `return`.
 
-## Think of looking through a box of keys
+| Statement | Effect |
+| --- | --- |
+| `break` | Leave the loop immediately |
+| `continue` | Skip to the next iteration |
+| `return` | Leave the whole function |
 
-You try keys one by one on a door. When one **opens** the door, you stop trying, and you do not check the rest. That is `break`. If a key is clearly **rusty**, you throw it aside and go straight to the next one, without trying it. That is `continue`.
+## Think of searching through keys
 
-## break: leave the loop now
+When you find the right key, you stop (`break`). When a key is obviously the wrong shape, you skip it and try the next (`continue`).
 
-`break` ends the loop immediately, and the program carries on with the code after it. It is useful when you have found what you were looking for, and there is no point continuing.
-
-## continue: skip to the next round
-
-`continue` stops the current round only. The loop does not end. It jumps straight to the next round, skipping any lines below the `continue`.
-
-## An example
+## `break`: stop when you have the answer
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    // break: find the first multiple of 7 between 1 and 20
-    for (int i = 1; i <= 20; i++) {
-        if (i % 7 == 0) {
-            cout << "Found " << i << endl;     // Found 7
-            break;                             // stop searching
+    int numbers[] = {4, 9, 7, 12, 7};
+    int position = -1;                 // -1 means "not found"
+    for (int i = 0; i < 5; i++) {
+        if (numbers[i] == 7) {
+            position = i;
+            break;                     // no need to look further
         }
     }
-
-    // continue: print only the odd numbers from 1 to 9
-    for (int i = 1; i <= 9; i++) {
-        if (i % 2 == 0) {
-            continue;                          // even? skip the rest of this round
-        }
-        cout << i << " ";
-    }
-    cout << endl;                              // 1 3 5 7 9
+    cout << position << endl;
     return 0;
 }
 ```
 
-It prints `Found 7`, then `1 3 5 7 9`.
+```text
+2
+```
 
-- In the first loop, once `7` is found, `break` stops the loop. It never checks 8 to 20.
-- In the second, whenever `i` is even, `continue` skips the `cout` line and moves on to the next `i`.
+## `continue`: skip the unwanted
 
-## How they differ
+```cpp
+#include <iostream>
+using namespace std;
 
-| Statement | What it does |
-| --------- | ------------ |
-| `break` | ends the whole loop |
-| `continue` | ends only the current round, then the loop carries on |
+int main() {
+    for (int i = 1; i <= 10; i++) {
+        if (i % 2 == 0) continue;      // ignore even numbers
+        if (i > 7) break;
+        cout << i << " ";
+    }
+    cout << endl;
+    return 0;
+}
+```
 
-## A dangerous mistake with continue
+```text
+1 3 5 7 
+```
 
-In a `while` loop, the step that changes the variable is often at the bottom. If `continue` jumps over it, the variable never changes, and the loop never ends:
+## A trap with `while`
+
+In a `for` loop, `continue` still runs the update. In a `while` loop, it jumps straight to the condition and may skip your update:
 
 ```cpp
 int i = 0;
 while (i < 5) {
-    if (i % 2 == 0) {
-        continue;      // skips i++ below, so i stays 0 forever!
-    }
+    if (i == 2) continue;   // i never changes again: infinite loop
     i++;
 }
 ```
 
-With a `for` loop, this is not a problem, because the step is in the brackets and always runs. In a `while` loop, make sure the step runs **before** you use `continue`.
+## Nested loops
 
-## Good to know
+`break` leaves only the **innermost** loop. To stop both, the clearest solution is to put the loops in a function and `return`:
 
-- `break` and `continue` only affect the **innermost** loop they are in. If you have a loop inside a loop, `break` leaves only the inner one.
-- `break` also ends a `switch` case, as you saw before. It does the same job there.
-- Use them for clarity. Too many `break` and `continue` lines can make the flow harder to follow.
+```cpp
+#include <iostream>
+using namespace std;
+
+bool hasPair(int target) {
+    for (int a = 1; a <= 9; a++)
+        for (int b = 1; b <= 9; b++)
+            if (a * b == target) return true;
+    return false;
+}
+
+int main() {
+    cout << boolalpha << hasPair(56) << " " << hasPair(97) << endl;
+    return 0;
+}
+```
+
+```text
+true false
+```
+
+## From experience
+
+One or two early exits make a loop clearer. Many of them scattered through a long body make it hard to see when it stops. If that happens, move the work into a function.
 
 ## Common mistakes
 
-- **Confusing the two.** `break` leaves the loop. `continue` only skips one round.
-- **Using `continue` in a `while` loop before the update line.**
+- **Skipping the update with `continue`.**
+- **Expecting `break` to leave all loops.**
+- **Confusing `break` in a `switch`** inside a loop: it leaves the switch, not the loop.
 
 ## Check yourself
 
-What does this print? `for (int i = 1; i <= 5; i++) { if (i == 3) continue; cout << i; }` And what if `continue` were `break`?
+1. Find the first number from 100 upward that is divisible by 17.
+2. Sum 1 to 20, skipping multiples of 3.
+3. Why is `return` often better than a flag variable for nested loops?

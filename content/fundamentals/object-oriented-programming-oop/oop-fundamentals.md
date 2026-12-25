@@ -1,104 +1,98 @@
 ---
 title: OOP fundamentals
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Object oriented programming, or OOP, is a way of organizing a program around **objects**: things that bundle some data together with the actions that work on that data. It models the program on the real world, where things have properties and can do things.
+**Object oriented programming** (OOP) organises a program around **objects**: units that keep related data together with the operations on that data.
 
-## Think of a blueprint and houses
+So far your data lived in variables and your logic in separate functions. As programs grow, it becomes hard to know which functions may change which data. OOP puts them side by side and controls access.
 
-An architect draws one **blueprint**. From it, builders can make many **houses**. Every house follows the blueprint, but each one is a separate thing, with its own paint colour and its own furniture.
+## Class and object
 
-- The blueprint is a **class**.
-- Each house is an **object** (also called an **instance**).
+- A **class** is a blueprint: it describes what something has and can do.
+- An **object** (or instance) is a real thing built from that blueprint.
 
-A class describes what something has and what it can do. An object is one real thing made from that description.
+One house plan, many houses. Each has its own colour and residents.
 
-## What is inside a class
+A class has **data members** (the state) and **member functions** (the behaviour).
 
-A class groups two kinds of members:
-
-- **Data members** (also called attributes or fields) are the properties, such as `width` and `height`.
-- **Member functions** (also called methods) are the actions, such as `area()`.
-
-Keeping them together is the whole idea. The data and the code that works on it live in one place.
-
-## Making and using an object
-
-```cpp
-class Rectangle {
-public:
-    double width;
-    double height;
-
-    double area() {
-        return width * height;
-    }
-};
-```
-
-This only describes a rectangle. No rectangle exists yet. You create objects like you create variables, and you reach their members with a dot:
-
-```cpp
-Rectangle r;
-r.width = 4;
-r.height = 3;
-r.area();        // 12
-```
-
-## An example
+## A first class
 
 ```cpp
 #include <iostream>
+#include <string>
 using namespace std;
 
-class Rectangle {
-public:
-    double width;
-    double height;
+class BankAccount {
+private:
+    string owner;
+    double balance = 0;
 
-    double area() {
-        return width * height;
+public:
+    BankAccount(string name) : owner(name) {}
+
+    void deposit(double amount) {
+        if (amount > 0) balance += amount;
     }
+
+    bool withdraw(double amount) {
+        if (amount <= 0 || amount > balance) return false;
+        balance -= amount;
+        return true;
+    }
+
+    double getBalance() const { return balance; }
 };
 
 int main() {
-    Rectangle a;
-    a.width = 4;
-    a.height = 3;
-
-    Rectangle b;
-    b.width = 10;
-    b.height = 2;
-
-    cout << a.area() << endl;     // 12
-    cout << b.area() << endl;     // 20
+    BankAccount account("Ada");
+    account.deposit(100);
+    cout << boolalpha << account.withdraw(500) << endl;
+    cout << account.getBalance() << endl;
     return 0;
 }
 ```
 
-It prints `12`, then `20`. Both objects come from the same class, but each keeps its own `width` and `height`. When `a.area()` runs, it uses `a`'s numbers.
+```text
+false
+100
+```
+
+(A real bank would store money as whole cents, not `double`.)
 
 ## public and private
 
-The word `public:` means that the members after it can be used from anywhere. The opposite is `private:`, which means they can only be used by the class's own functions. Hiding data like this is a big idea, and the next topics come back to it.
+- `public` members can be used by anyone.
+- `private` members can be used only by the class itself.
 
-In a `class`, members are **private by default**. A `struct` is almost the same thing, but its members are **public by default**.
+Because `balance` is private, the **only** way to change it is through `deposit` and `withdraw`, which enforce the rules. No other code can set a negative balance.
 
-## Why use OOP?
+`const` after a function means it does not change the object.
 
-- **Organization.** Related data and actions stay together.
-- **Reuse.** One class can create as many objects as you like.
-- **Safer code.** You can hide the data, and let others use it only through your functions.
-- **Fits big programs.** A large project becomes a set of cooperating objects.
+## Each object has its own state
+
+```cpp
+BankAccount a("Ada"), b("Bob");
+a.deposit(50);    // b is unaffected
+```
+
+## class or struct?
+
+In C++ they are almost the same. Members are private by default in a `class` and public in a `struct`. By convention, use `struct` for plain bundles of data and `class` when there are rules to protect.
+
+## From experience
+
+A good class protects a promise that must always hold, such as "the balance is never negative". This is called an **invariant**. If a class has no invariant and only getters and setters, a simple `struct` may be enough. OOP is a tool, not a goal.
 
 ## Common mistakes
 
-- **Confusing the class with an object.** The class is the plan. You cannot use `Rectangle.width`. You use `r.width`, on an object.
-- **Forgetting the semicolon** after the closing bracket of a class.
-- **Forgetting `public:`,** so that members are private and the code outside cannot reach them.
+- **Forgetting the `;`** after a class.
+- **Making all data public.**
+- **Confusing the class with an object.**
 
 ## Check yourself
 
-If you made a class `Student` with a name and a grade, which would be the class and which would be an object: "Student", or "Asha, grade 9"?
+1. Write a `Rectangle` class with a function that returns its area.
+2. Why is `balance` private?
+3. Name the data and behaviour of a `Book` in a library.

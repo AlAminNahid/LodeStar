@@ -1,102 +1,97 @@
 ---
 title: Memory management
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Memory management is about asking the computer for memory while your program runs, and giving it back when you are done. In C++, pointers, together with `new` and `delete`, are how you do it by hand.
+A program uses memory in different regions, and knowing which is which explains a large number of bugs.
 
-## Think of a desk and a warehouse
+## Stack and heap
 
-Your program has two main places to keep data:
+| | Stack | Heap |
+| --- | --- | --- |
+| Holds | Local variables, function calls | Memory you request at run time |
+| Freed | Automatically, at the end of the block | When it is released |
+| Size | Small (often a few megabytes) | Large |
+| Speed | Very fast | Slower |
 
-- **The stack** is like your desk. It is small and fast, and tidy. Local variables live here, and they are cleared away automatically when their function ends.
-- **The heap** is like a big warehouse. It is large, and things stay there until you decide to remove them. You rent space with `new` and you must hand it back with `delete`.
-
-Until now, all your variables were on the desk. The warehouse is for data whose size or lifetime you cannot know in advance.
+Think of the stack as your desk, cleared automatically, and the heap as a rented warehouse, where you must return what you rent.
 
 ## new and delete
-
-- `new` asks for memory on the heap, and gives you a **pointer** to it.
-- `delete` gives that memory back.
-
-```cpp
-int* p = new int(42);     // rent space for one int, holding 42
-cout << *p << endl;       // 42
-delete p;                 // give the space back
-p = nullptr;              // so p does not point at freed memory
-```
-
-For many values, use the array forms `new[]` and `delete[]`. This is useful because the size can be decided while the program runs, which an ordinary array cannot do:
-
-```cpp
-int n = 5;
-int* arr = new int[n];    // n is only known at run time
-// ... use arr[0] to arr[4] ...
-delete[] arr;             // arrays are freed with delete[]
-```
-
-## An example
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int* p = new int(42);
-    cout << *p << endl;             // 42
-    delete p;
-    p = nullptr;
+    int* one = new int(42);       // one int on the heap
+    int size = 3;
+    int* many = new int[size]{1, 2, 3};
 
-    int n = 5;
-    int* squares = new int[n];
-    for (int i = 0; i < n; i++) {
-        squares[i] = i * i;         // 0 1 4 9 16
-    }
-    int total = 0;
-    for (int i = 0; i < n; i++) {
-        total += squares[i];
-    }
-    cout << total << endl;          // 30
-    delete[] squares;
-    squares = nullptr;
+    cout << *one << " " << many[2] << endl;
+
+    delete one;                   // match new with delete
+    delete[] many;                // match new[] with delete[]
+    one = nullptr;
+    many = nullptr;
     return 0;
 }
 ```
 
-It prints `42`, then `30`.
+```text
+42 3
+```
 
-## The golden rule
+The heap is for data whose size is known only at run time, that is too large for the stack, or that must live on after the function returns.
 
-**Every `new` needs exactly one matching `delete`.** Use `delete` for something made with `new`, and `delete[]` for something made with `new[]`.
+## Four classic errors
 
-## What goes wrong
+| Error | What happens |
+| --- | --- |
+| **Memory leak** | Never freed; the program slowly grows |
+| **Dangling pointer** | Used after being freed |
+| **Double delete** | Freed twice; crash or corruption |
+| **Wrong form** | `delete` used on `new[]` |
 
-- **Memory leak.** You forget to `delete`. The memory stays rented until the program ends. In a program that runs for hours, leaks keep growing and can use up all the memory.
-- **Dangling pointer.** You `delete` something, but keep using the pointer. It now points to space that is no longer yours, and using it is undefined behaviour. Setting the pointer to `nullptr` after `delete` helps you notice.
-- **Double delete.** Deleting the same memory twice can crash the program. Deleting a `nullptr` is safe and does nothing.
-- **Mixing `delete` and `delete[]`.** Use the one that matches how you allocated.
+All four are hard to find, because the failure often appears far from the cause.
 
-## The modern advice
+## The modern solution: RAII
 
-Doing this by hand is error-prone, so modern C++ avoids raw `new` and `delete` when it can:
+**RAII** (Resource Acquisition Is Initialization) means an object owns the resource and releases it automatically when the object is destroyed. You then rarely write `delete`.
 
-- **`std::vector`** is a resizable array that looks after its own memory.
-- **Smart pointers**, such as `std::unique_ptr`, free their memory automatically when they are no longer needed.
+```cpp
+#include <iostream>
+#include <memory>
+#include <vector>
+using namespace std;
 
-You still need to understand `new`, `delete` and the heap, because they explain what those tools do for you, and you will meet them in older code.
+int main() {
+    auto score = make_unique<int>(90);   // freed automatically
+    vector<int> data(3, 7);              // manages its own heap memory
 
-## Good to know
+    cout << *score << " " << data[0] << endl;
+    return 0;
+}
+```
 
-- Memory on the stack is freed automatically when a function ends. Only heap memory needs your attention.
-- The stack is small. Very large data belongs on the heap.
+```text
+90 7
+```
+
+No `delete`, no leak, even if the function exits early.
+
+## From experience
+
+In new code: use local variables first, then `std::vector` and `std::string`, then `std::unique_ptr`, and `std::shared_ptr` only when ownership is truly shared. Write `new` and `delete` yourself to learn how it works, or inside low-level libraries. Tools such as AddressSanitizer (`-fsanitize=address`) find memory errors automatically.
 
 ## Common mistakes
 
-- **Forgetting `delete`,** which leaks memory.
-- **Using a pointer after deleting it.**
-- **Using `delete` on an array** instead of `delete[]`.
+- **Forgetting `delete`**, especially on an early `return`.
+- **Using memory after freeing it.**
+- **Creating a huge local array** and overflowing the stack.
 
 ## Check yourself
 
-What is a memory leak, and which line would fix this? `int* p = new int(7);` followed by the end of the program, with no other lines.
+1. Why does a local variable not need `delete`?
+2. What is the bug in `int* p = new int; p = new int; delete p;`?
+3. How does `unique_ptr` prevent a leak?

@@ -1,102 +1,121 @@
 ---
 title: Types of loops
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-C++ has three main loops: `for`, `while` and `do-while`. They all repeat code, but each one suits a slightly different situation.
+C++ has four loop forms. Any repetition could be written with any of them, so choose the one that shows your **intention** most clearly.
 
-## Think of three ways to do a task
+| Loop | Condition checked | Best when |
+| --- | --- | --- |
+| `for` | Before each pass | You know the count |
+| `while` | Before each pass | You repeat until something changes |
+| `do-while` | After each pass | The body must run at least once |
+| Range `for` | Once per element | You visit every item of a collection |
 
-- "Do this **10 times**." You know the count in advance. That is a `for` loop.
-- "Keep going **until** the cup is full." You do not know how many pours it will take. That is a `while` loop.
-- "Taste the soup **at least once**, then keep adding salt while it is bland." You always do it first, and then you check. That is a `do-while` loop.
-
-## The for loop
-
-Use `for` when you know how many times to repeat. It puts the three ingredients (start, condition, step) in one line, so they are easy to see:
-
-```cpp
-for (int i = 1; i <= 5; i++) {
-    cout << i << " ";
-}
-```
-
-Read the brackets as `(start; condition; step)`. This prints `1 2 3 4 5`.
-
-## The while loop
-
-Use `while` when you do not know the count, and you simply continue as long as a condition holds. The condition is checked **before** each round:
+## `for`
 
 ```cpp
-int money = 10;
-while (money < 100) {
-    money *= 2;
-}
+for (initialization; condition; update) { }
 ```
-
-Starting from 10, the money becomes 20, 40, 80 and then 160. At 160, the condition `160 < 100` is false, so the loop stops. We could not have known in advance that it would take four rounds.
-
-## The do-while loop
-
-`do-while` is like `while`, but the condition is checked **after** the body. So the body always runs **at least once**:
-
-```cpp
-int n = 10;
-do {
-    cout << "I run once" << endl;
-} while (n < 5);
-```
-
-The condition `10 < 5` is false from the start, but the message still prints one time, because the check only comes after. Note the semicolon after the closing bracket of a `do-while`.
-
-## All three in one program
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    for (int i = 1; i <= 5; i++) {      // for: a known count
+    for (int i = 0; i < 10; i += 3) {
         cout << i << " ";
     }
-    cout << endl;                       // 1 2 3 4 5
-
-    int money = 10;
-    while (money < 100) {               // while: an unknown count
-        money *= 2;
-    }
-    cout << money << endl;              // 160
-
-    int n = 10;
-    do {                                // do-while: at least once
-        cout << "I run once" << endl;
-    } while (n < 5);
+    cout << endl;
     return 0;
 }
 ```
 
-## Which one to pick
+```text
+0 3 6 9 
+```
 
-| Loop | Checks the condition | Best when |
-| ---- | -------------------- | --------- |
-| `for` | before each round | you know how many times |
-| `while` | before each round | you repeat until something changes |
-| `do-while` | after each round | the body must run at least once |
+## `while`
 
-Any loop can be written with any of the three. The aim is to choose the one that reads most clearly. When you are unsure, `for` is a good default for counting, and `while` is a good default for "until".
+Use it when the number of passes depends on what happens:
 
-## Good to know
+```cpp
+#include <iostream>
+using namespace std;
 
-- A variable made inside the `for` brackets, like `i`, exists only inside that loop.
-- A semicolon right after `for (...)` or `while (...)` ends the loop with an empty body. That is almost always a bug.
+int main() {
+    int money = 10, years = 0;
+    while (money < 100) {
+        money *= 2;
+        years++;
+    }
+    cout << money << " after " << years << " years" << endl;
+    return 0;
+}
+```
+
+```text
+160 after 4 years
+```
+
+## `do-while`
+
+The body runs first, then the test. It suits menus and input checking:
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+    int choice;
+    do {
+        cout << "Enter 1 to 5: ";
+        if (!(cin >> choice)) return 1;
+    } while (choice < 1 || choice > 5);
+    cout << "You chose " << choice << endl;
+    return 0;
+}
+```
+
+Note the **semicolon** after `while (...)`.
+
+## Range-based `for`
+
+The modern way to read every element, with no index and no off-by-one error:
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+    int marks[] = {70, 85, 90};
+    for (int m : marks) {
+        cout << m << " ";
+    }
+    cout << endl;
+    return 0;
+}
+```
+
+```text
+70 85 90 
+```
+
+Here `m` is a **copy**. Use `int& m` to change the elements, and `const auto&` to read large objects without copying.
+
+## From experience
+
+Prefer the range `for` when you do not need the position. Use an index `for` when you do. Use `while` for "until the file ends" or "until the user quits".
 
 ## Common mistakes
 
-- **Forgetting the semicolon** after the `while` of a `do-while`.
-- **Using `do-while` when the body should sometimes be skipped.**
-- **Forgetting to update the variable** in a `while`, which causes an infinite loop.
+- **Missing the semicolon** of a `do-while`.
+- **Changing the loop counter inside a `for` body.**
+- **Using `int m` and expecting the array to change.**
 
 ## Check yourself
 
-You want to ask a user for a password and keep asking until it is correct, and you must ask at least once. Which loop fits best, and why?
+1. Which loop fits "ask for a password until correct"?
+2. Double every element of an array with a range `for`.
+3. Rewrite the `while` money example as a `for` loop. Is it clearer?

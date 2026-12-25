@@ -1,108 +1,104 @@
 ---
 title: Constructors and destructors
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A constructor is a special function that runs automatically when an object is created, to set it up. A destructor is a special function that runs automatically when an object is destroyed, to tidy up.
-
-## Think of moving in and moving out
-
-When you move into a new flat, you set it up: furniture in, lights on. That is a constructor. When you move out, you switch things off and hand back the keys. That is a destructor. Neither is something you have to remember to do, because C++ does it for you at the right moment.
+A **constructor** runs automatically when an object is created, to put it in a valid starting state. A **destructor** runs automatically when the object is destroyed, to clean up.
 
 ## Constructors
 
-A constructor has the **same name as the class** and **no return type**, not even `void`:
-
-```cpp
-class Book {
-public:
-    string title;
-    Book(string t) {          // the constructor
-        title = t;
-    }
-};
-
-Book b("C++ Basics");         // the constructor runs here
-```
-
-Without a constructor, a new object's data would hold junk. A constructor makes sure it starts in a sensible state.
-
-A neater way to set the members is an **initializer list**, written after a colon:
-
-```cpp
-Book(string t) : title(t) { }
-```
-
-It does the same thing, and it is the preferred style.
-
-### Several constructors
-
-You can write more than one, with different parameters, as with overloaded functions. A constructor with **no parameters** is called the **default constructor**. If you write **no** constructors at all, C++ gives you a default one for free. But once you write any constructor yourself, the free default one disappears.
-
-## Destructors
-
-A destructor has the class name with a `~` in front, and takes no parameters:
-
-```cpp
-~Book() { /* cleanup goes here */ }
-```
-
-It runs when the object ends: when it goes out of its scope, or when you `delete` it. It is mainly used to release things the object owns, such as memory from `new`, or an open file.
-
-## An example
+A constructor has the **same name as the class** and **no return type**. It can be overloaded.
 
 ```cpp
 #include <iostream>
 #include <string>
 using namespace std;
 
-class Book {
+class Student {
+    string name;
+    int age;
+
 public:
-    string title;
-    Book(string t) : title(t) {
-        cout << "Created " << title << endl;
-    }
-    ~Book() {
-        cout << "Destroyed " << title << endl;
-    }
+    Student() : name("Unknown"), age(0) {}              // default
+    Student(string n, int a) : name(n), age(a) {}       // with values
+
+    void print() const { cout << name << " " << age << endl; }
 };
 
 int main() {
-    Book a("A");
-    {
-        Book b("B");
-        cout << "inside the inner block" << endl;
-    }                                       // b ends here
-    cout << "end of main" << endl;
+    Student a;
+    Student b("Ada", 20);
+    a.print();
+    b.print();
     return 0;
-}                                           // a ends here
+}
 ```
 
-It prints:
-
-```
-Created A
-Created B
-inside the inner block
-Destroyed B
-end of main
-Destroyed A
+```text
+Unknown 0
+Ada 20
 ```
 
-`B` is destroyed as soon as its block ends. `A` is destroyed when `main` finishes. When several objects end together, they are destroyed in the **reverse order** of creation, like a stack of plates.
+## The initializer list
 
-## Good to know
+The part after `:` **initializes** members directly. Assigning inside the braces first creates them and then overwrites them. The list is required for `const` members and references.
 
-- You never call a constructor by name. It runs when you make the object.
-- You rarely need a destructor if your class holds only simple values and strings. They look after themselves. You need one when the class owns something that must be given back.
+Members are initialized in the order they are **declared in the class**, not the order in the list.
+
+## Destructors
+
+Named `~ClassName`, with no parameters.
+
+```cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Tracer {
+    string label;
+public:
+    Tracer(string l) : label(l) { cout << "open " << label << endl; }
+    ~Tracer() { cout << "close " << label << endl; }
+};
+
+int main() {
+    Tracer first("A");
+    Tracer second("B");
+    cout << "working" << endl;
+    return 0;
+}
+```
+
+```text
+open A
+open B
+working
+close B
+close A
+```
+
+Destruction happens in **reverse order** of creation.
+
+## Why this matters: RAII
+
+Because destructors run automatically, even when a function leaves early, an object can safely own a file, a lock or memory. Acquire it in the constructor, release it in the destructor. This idea is central to good C++.
+
+## Going deeper
+
+- **Copy constructor:** `Student(const Student& other)` makes a new object from an existing one.
+- **Rule of zero:** prefer members such as `string` and `vector` that clean up themselves, so you write no destructor at all.
+- **Rule of three or five:** if a class manages a raw resource and needs a destructor, it usually needs custom copy and move operations too.
+- **`explicit`** on a one-parameter constructor stops surprising automatic conversions.
 
 ## Common mistakes
 
-- **Giving the constructor a return type.** It has none.
-- **Forgetting the default constructor.** If you write `Book(string t)` only, then `Book x;` with no arguments is an error.
-- **Writing a destructor with a parameter.** It cannot have any.
+- **Writing a return type** on a constructor.
+- **Writing `Student a();`**, which declares a function, not an object.
+- **Leaving members uninitialized.**
 
 ## Check yourself
 
-What would the example print if the inner block did not exist, with `b` made right after `a` in `main`? In what order would they be destroyed?
+1. In what order are three local objects destroyed?
+2. Add a constructor to a `Rectangle` class.
+3. Why is the initializer list preferred?

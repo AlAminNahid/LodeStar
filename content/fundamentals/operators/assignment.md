@@ -1,71 +1,90 @@
 ---
 title: Assignment operator
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-The assignment operator `=` puts a value into a variable. It is the most used operator in programming.
+The **assignment operator** `=` stores a value in a variable. It is read right to left: **evaluate the right side, then put the result into the left side.**
 
-## Think of filling a box
-
-You have a box with a label. `=` is the action of putting something inside it. Whatever was in the box before is thrown out.
-
-## How it reads
-
-```cpp
-score = 25;
-```
-
-Do not read it as "score equals 25". Read it as "**store 25 into score**". The value always goes **from right to left**: the right side is worked out first, then the result is stored in the variable on the left.
-
-## An example
+## It is not mathematical equality
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int a = 5;                  // store 5 into a
-    int b = a + 3;              // work out a + 3 (8), then store it in b
-    a = a + 1;                  // work out a + 1 (6), then store it back in a
-    cout << a << " " << b << endl;   // 6 8
-
-    int x, y;
-    x = y = 4;                  // chaining: 4 goes into y, then y goes into x
-    cout << x << " " << y << endl;   // 4 4
-
-    // Swapping two values needs a third box
-    int first = 1, second = 2;
-    int temp = first;           // keep a copy of first
-    first = second;             // first becomes 2
-    second = temp;              // second becomes 1
-    cout << first << " " << second << endl;   // 2 1
+    int count = 5;
+    count = count + 1;    // read 5, add 1, store 6
+    cout << count << endl;
     return 0;
 }
 ```
 
-It prints `6 8`, `4 4` and `2 1`.
+```text
+6
+```
 
-## The line that confuses everyone
+As an equation, `count = count + 1` is impossible. As an instruction, it is perfectly sensible.
 
-`a = a + 1;` looks impossible in maths, because a number can never equal itself plus one. But in programming it is not an equation. It means: take the current value of `a`, add 1, and store the result back into `a`. It is how you increase a variable.
+## Left side and right side
 
-## Rules
+The left side must be something that **can hold a value**, such as a variable or an array element. The right side can be any expression.
 
-- **The left side must be a variable.** `5 = a;` is an error. You cannot put something into the number 5.
-- **The right side can be any value.** A number, another variable, or a whole calculation.
-- **It copies the value.** After `b = a`, the two variables are separate. Changing `a` later does not change `b`.
+```cpp
+total = price * quantity;   // fine
+marks[2] = 80;              // fine
+10 = total;                 // error
+```
 
-## Good to know
+The technical names are **lvalue** (has a place in memory) and **rvalue** (a temporary value). Compiler messages use them.
 
-- `=` is for storing. `==` is for comparing. They are not the same.
-- The assignment itself produces a value, which is why chaining like `x = y = 4` works.
+## Assignment produces a value
+
+The result of `a = 5` is `a` itself, which allows chaining:
+
+```cpp
+int a, b, c;
+a = b = c = 0;     // c = 0, then b = c, then a = b
+```
+
+It also explains why `if (x = 5)` compiles: it assigns and then tests the result.
+
+## Copy, not link
+
+```cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+int main() {
+    string a = "blue";
+    string b = a;        // b gets its own copy
+    a = "red";
+    cout << a << " " << b << endl;
+    return 0;
+}
+```
+
+```text
+red blue
+```
+
+## Initialization is different
+
+`int x = 5;` **creates** a variable with a value. `x = 7;` **replaces** the value of an existing one. A `const` can be initialized but never assigned.
+
+## Type conversion on assignment
+
+The value is converted to the type of the left side. `int n = 0; n = 2.9;` stores `2`.
 
 ## Common mistakes
 
-- **Mixing up `=` and `==`.**
-- **Trying to swap two variables** with `a = b; b = a;`. After the first line, the old `a` is gone. Use a third variable.
+- **Writing it backwards:** `b = a` copies `a` into `b`, not the other way.
+- **Using `=` in a condition.**
+- **Losing a value** by overwriting it before saving it.
 
 ## Check yourself
 
-After `int a = 2; int b = 5; a = b; b = a + 1;`, what are `a` and `b`?
+1. After `int x = 3, y = 8; x = y; y = x;`, what are both values?
+2. Why does `x + 1 = y;` not compile?
+3. What does `a = b = 10` do, step by step?

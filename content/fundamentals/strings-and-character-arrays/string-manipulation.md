@@ -1,90 +1,99 @@
 ---
 title: String manipulation
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-String manipulation means searching, cutting, changing and converting text. These are among the most common jobs in everyday programming: cleaning up names, checking input, building messages.
-
-## Think of editing a sentence on paper
-
-You can circle a word to find it, cut out a piece, cross out something and write something else, or turn the sentence around. The `string` type has a tool for each of these.
+Real programs constantly search, cut and rebuild text: cleaning user input, reading a file line, formatting a message.
 
 ## The main tools
 
-| Job | Tool | Example |
-| --- | ---- | ------- |
-| Take a piece | `s.substr(start, length)` | `s.substr(7, 5)` |
-| Find text | `s.find("text")` | gives the position, or `string::npos` if missing |
-| Replace a part | `s.replace(start, length, "new")` | |
-| Insert text | `s.insert(position, "text")` | |
-| Remove a part | `s.erase(start, length)` | |
-| Add to the end | `s += "text"` or `s.push_back('c')` | |
-| Turn around | `reverse(s.begin(), s.end())` | needs `<algorithm>` |
-| Number to text | `to_string(42)` | `"42"` |
-| Text to number | `stoi("123")`, `stod("2.5")` | `123`, `2.5` |
+| Operation | Call | Result |
+| --- | --- | --- |
+| Find | `s.find("ab")` | Position, or `string::npos` |
+| Cut a piece | `s.substr(pos, len)` | A new string |
+| Insert | `s.insert(pos, text)` | Changes `s` |
+| Remove | `s.erase(pos, len)` | Changes `s` |
+| Replace | `s.replace(pos, len, text)` | Changes `s` |
 
-Positions count from `0`, like arrays.
+The second argument of `substr` is a **length**, not an end position.
 
-## An example
+## In action
 
 ```cpp
 #include <iostream>
 #include <string>
-#include <algorithm>
-#include <cctype>
 using namespace std;
 
 int main() {
-    string s = "Hello, World";
+    string email = "ada@example.com";
+    size_t at = email.find('@');
 
-    cout << s.substr(7, 5) << endl;          // World   (start at 7, take 5)
-    cout << s.find("World") << endl;         // 7       (where it starts)
-
-    if (s.find("xyz") == string::npos) {
-        cout << "not found" << endl;         // find says "not found" with npos
+    if (at != string::npos) {
+        cout << email.substr(0, at) << endl;    // user
+        cout << email.substr(at + 1) << endl;   // domain
     }
 
-    s.replace(0, 5, "Howdy");                // swap the first 5 letters
-    cout << s << endl;                       // Howdy, World
-
-    string r = s;
-    reverse(r.begin(), r.end());
-    cout << r << endl;                       // dlroW ,ydwoH
-
-    int vowels = 0;
-    for (char c : s) {                       // for each character in s
-        char lower = tolower(c);
-        if (lower == 'a' || lower == 'e' || lower == 'i' ||
-            lower == 'o' || lower == 'u') {
-            vowels++;
-        }
-    }
-    cout << vowels << endl;                  // 2
-
-    cout << to_string(42) + "!" << endl;     // 42!
-    cout << stoi("123") + 1 << endl;         // 124
+    string s = "I like tea";
+    s.replace(s.find("tea"), 3, "coffee");
+    s.insert(0, "Yes, ");
+    cout << s << endl;
+    s.erase(0, 5);
+    cout << s << endl;
     return 0;
 }
 ```
 
-It prints `World`, `7`, `not found`, `Howdy, World`, `dlroW ,ydwoH`, `2`, `42!` and `124`.
+```text
+ada
+example.com
+Yes, I like coffee
+I like coffee
+```
 
-## Things to know about each tool
+**Always check for `npos`** before using a position. Passing it on causes errors or nonsense.
 
-- **`find` and `npos`.** When the text is not there, `find` returns a special value called `string::npos`, which is the largest number its type can hold. It is not an ordinary position. Always compare the result with `string::npos` to find out whether the text was found.
-- **`substr(start, length)`** takes the length as the second value, not an end position.
-- **`for (char c : s)`** is a loop that visits each character in turn, so you do not need an index. It is perfect for counting or checking.
-- **`stoi` can fail.** If the text is not a number, such as `stoi("abc")`, the program stops with an error. Only convert text you know is numeric, or check it first.
-- **These tools change the string they are called on,** except `substr` and `find`, which only read it. Copy the string first if you want to keep the original, as we did with `r`.
+## Splitting into words
+
+```cpp
+#include <iostream>
+#include <sstream>
+#include <string>
+using namespace std;
+
+int main() {
+    string line = "learn  one step at a time";
+    istringstream stream(line);
+    string word;
+    int count = 0;
+    while (stream >> word) count++;
+    cout << count << endl;
+    return 0;
+}
+```
+
+```text
+6
+```
+
+The stream ignores repeated spaces for you.
+
+## Sorting and reversing
+
+With `<algorithm>`: `sort(s.begin(), s.end());` and `reverse(s.begin(), s.end());`. Two words are anagrams if their sorted forms are equal.
+
+## From experience
+
+Building text piece by piece with `+=` is efficient. Repeated `insert` or `erase` at the **front** of a long string is slow, because everything after it must move. And never trust text from users: check lengths and contents before using it.
 
 ## Common mistakes
 
-- **Mixing up the `substr` arguments.** The second is a length.
-- **Not checking for `npos`** before using the result of `find`.
-- **Forgetting that a position counts from 0.**
-- **Passing a bad position,** which makes the program stop with an error.
+- **Not checking `npos`.**
+- **Treating the second argument of `substr` as an end index.**
+- **Erasing while looping forward** and skipping characters.
 
 ## Check yourself
 
-How would you check whether a word is a palindrome, like `"level"`, which reads the same forwards and backwards? (Hint: you have a tool that turns a string around.)
+1. Extract the file extension from `"photo.jpg"`.
+2. Replace every space with `-`.
+3. Test whether two words are anagrams.

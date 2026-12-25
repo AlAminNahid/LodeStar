@@ -1,37 +1,41 @@
 ---
 title: Character arrays
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A character array is an array of `char` that holds text. This is the original, C-style way of storing a word or a sentence. It is more basic than the `string` type, but it is still everywhere, and it shows what text really is inside the computer.
-
-## Think of letters on a row of tiles
-
-Picture a row of tiles, each with one letter, spelling "Hello". After the last letter, there is one special blank tile that means "the word ends here". That final marker is how the computer knows where the text stops.
+A **character array** holding text is the original way to store strings, inherited from C. It is called a **C-style string**.
 
 ## The null terminator
 
-A character array that holds text must end with the special character `'\0'`, called the **null terminator**. It has the code `0`. Functions like `cout` read characters one by one until they hit it.
+The text ends with a special character, `'\0'`, with code 0. Functions read until they find it.
 
-So the word `"Hello"` is stored as six characters:
+```text
+char word[] = "cat";
 
-| index | 0 | 1 | 2 | 3 | 4 | 5 |
-| ----- | - | - | - | - | - | - |
-| char | `H` | `e` | `l` | `l` | `o` | `\0` |
+index:   0     1     2     3
+value: ['c'] ['a'] ['t'] ['\0']
+```
 
-This means the array needs **one extra space** for the terminator. Five letters need an array of size 6.
+So `"cat"` needs **4** places. Forgetting the extra one is a classic bug.
 
 ## Creating them
 
 ```cpp
-char name[] = "Hello";                          // size is worked out for you: 6
-char word[6] = {'H', 'e', 'l', 'l', 'o', '\0'}; // the same, written out
+char a[] = "cat";                  // size 4, terminator added
+char b[10] = "cat";                // room to grow
+char c[] = {'c', 'a', 't', '\0'};  // same as a
+const char* d = "cat";             // points to a read-only literal
 ```
 
-When you write the text in double quotes, C++ adds the `'\0'` for you.
+## The `<cstring>` tools
 
-## An example
+| Function | Does |
+| --- | --- |
+| `strlen(s)` | Length, without the terminator |
+| `strcmp(a, b)` | 0 if equal, negative or positive otherwise |
+| `strcpy(dest, src)` | Copy |
+| `strcat(dest, src)` | Append |
 
 ```cpp
 #include <iostream>
@@ -39,69 +43,46 @@ When you write the text in double quotes, C++ adds the `'\0'` for you.
 using namespace std;
 
 int main() {
-    char name[] = "Hello";
-
-    cout << name << endl;                          // Hello
-    cout << sizeof(name) << " " << strlen(name) << endl;   // 6 5
-
-    name[0] = 'J';                                 // change one character
-    cout << name << endl;                          // Jello
-
-    char copy[10];
-    strcpy(copy, name);                            // copy the text across
-    cout << copy << endl;                          // Jello
-
-    char a[] = "cat";
-    char b[] = "cat";
-    cout << strcmp(a, b) << endl;                  // 0  (0 means they are equal)
+    char word[20] = "code";
+    cout << strlen(word) << " " << sizeof(word) << endl;
+    strcat(word, "r");
+    cout << word << endl;
+    cout << (strcmp(word, "coder") == 0) << endl;
     return 0;
 }
 ```
 
-It prints `Hello`, `6 5`, `Jello`, `Jello` and `0`.
-
-- `sizeof(name)` is **6**, the size of the array, including the terminator.
-- `strlen(name)` is **5**, the number of characters before the terminator.
-
-## The tools in `<cstring>`
-
-| Function | What it does |
-| -------- | ------------ |
-| `strlen(s)` | number of characters before the `'\0'` |
-| `strcpy(dest, src)` | copies `src` into `dest` |
-| `strcat(dest, src)` | adds `src` to the end of `dest` |
-| `strcmp(a, b)` | compares two texts, and gives `0` when they are equal |
+```text
+4 20
+coder
+1
+```
 
 ## What you cannot do
 
-Arrays are not like normal variables, so some things that look natural do not work:
+`a = b` does not copy, and `a == b` compares addresses, not text. Use the functions above.
 
-- **You cannot compare with `==`.** `a == b` compares where the two arrays live in memory, not their letters, so it is not what you want. Use `strcmp`.
-- **You cannot assign one array to another** with `=`. Use `strcpy`.
+## The danger: buffer overflow
 
-## Reading text
+`strcpy` and `strcat` do not check the destination size. Writing past the end overwrites other memory. This **buffer overflow** is one of the oldest and most exploited security flaws in software. For input, limit the length:
 
-- `cin >> name` reads **one word** and stops at a space. It also does not check the size, so a long word can overflow the array. Avoid it.
-- `cin.getline(name, 20)` reads a whole line, and stops at 19 characters, leaving room for the terminator. This is the safe way.
+```cpp
+char name[20];
+cin.getline(name, sizeof(name));   // reads at most 19 characters
+```
 
-## Danger: running past the end
+## Why learn this?
 
-The array has a fixed size, and C++ will not stop you from writing past it. If the text is longer than the array, `strcpy` and `strcat` write over memory that is not yours. This is called a **buffer overflow**, and it is a famous source of bugs and security holes.
-
-- Always make the array big enough, including the `'\0'`.
-- If the terminator is missing, functions keep reading past the end, into unrelated memory.
-
-## Why learn this when `string` exists?
-
-The `string` type is safer and easier, and it is what you should use in most new code. But character arrays are still used in older code, in many libraries, and in the way programs are started. And they explain how text works under the hood.
+C libraries, operating system interfaces and much existing code use C strings, and they show what `std::string` does for you. In your own C++ programs, prefer `std::string`.
 
 ## Common mistakes
 
-- **Forgetting the extra space** for `'\0'`.
-- **Comparing with `==`** instead of `strcmp`.
-- **Copying text into an array that is too small.**
-- **Using `cin >> name`** for input that may be long.
+- **No room for `'\0'`.**
+- **Comparing with `==`.**
+- **Copying into an array that is too small.**
 
 ## Check yourself
 
-How big must a `char` array be to hold the word `"world"`? What would `strlen` give for it?
+1. What are `strlen` and the minimum array size for `"hello"`?
+2. Write your own version of `strlen` with a loop.
+3. Why is `strcpy` risky?

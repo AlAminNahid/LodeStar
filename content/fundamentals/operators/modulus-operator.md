@@ -1,57 +1,95 @@
 ---
 title: Modulus operator
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-The modulus operator `%` gives the **remainder** after a division. It tells you what is left over.
+The `%` operator gives the **remainder** left after integer division. It looks minor, and turns out to be one of the most useful tools you have.
 
 ## Think of sharing sweets
 
-You have 17 sweets to share between 5 children. Each gets 3, and there are 2 left over. The `/` operator gives the 3 (how many each). The `%` operator gives the 2 (what is left). So `17 / 5` is `3`, and `17 % 5` is `2`.
+Share 17 sweets among 5 children. Each gets 3 (`17 / 5`), and 2 are left over (`17 % 5`). The two results are always linked:
 
-## An example
+`(a / b) * b + (a % b) == a`
+
+## Five patterns worth knowing
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    cout << 17 % 5 << endl;       // 2
+    int n = 4827;
 
-    int n = 47;
-    cout << n % 2 << endl;        // 1  (1 means odd, 0 means even)
-    cout << n % 10 << endl;       // 7  (the last digit)
-    cout << n / 10 << endl;       // 4  (everything except the last digit)
-
-    int hour = 10;
-    cout << (hour + 5) % 12 << endl;   // 3  (5 hours after 10 o'clock)
+    cout << (n % 2 == 0 ? "even" : "odd") << endl;   // 1. parity
+    cout << (n % 3 == 0) << endl;                    // 2. divisible by 3?
+    cout << n % 10 << endl;                          // 3. last digit
+    cout << (n / 10) % 10 << endl;                   //    second from the end
+    cout << (11 + 3) % 12 << endl;                   // 4. clock: 3 hours after 11
+    for (int i = 0; i < 7; i++) cout << i % 3 << " "; // 5. cycling
+    cout << endl;
     return 0;
 }
 ```
 
-## What it is used for
+```text
+odd
+1
+7
+2
+2
+0 1 2 0 1 2 0 
+```
 
-- **Even or odd.** `n % 2` is `0` for even numbers and `1` for odd numbers.
-- **Divisibility.** If `n % 3 == 0`, then `n` divides exactly by 3.
-- **The last digit.** `n % 10` gives the last digit of a number, and `n / 10` removes it.
-- **Wrapping around.** Clocks, days of the week and playlists all repeat. `(hour + 5) % 12` stays within 0 to 11, like a clock face.
+## Digit by digit
 
-## The rule to remember
+Combine `% 10` and `/ 10` to take a number apart:
 
-The result of `a % b` is always smaller than `b`. So `x % 5` can only be `0`, `1`, `2`, `3` or `4`. That makes it perfect for keeping a number inside a range.
+```cpp
+#include <iostream>
+using namespace std;
 
-## Good to know
+int main() {
+    int n = 4827, sum = 0;
+    while (n > 0) {
+        sum += n % 10;   // take the last digit
+        n /= 10;         // remove it
+    }
+    cout << sum << endl;
+    return 0;
+}
+```
 
-- **It works on whole numbers only.** `5.5 % 2` is an error in C++.
-- **With negative numbers,** the answer takes the sign of the left number. For example, `-7 % 3` is `-1`.
-- **Never use `% 0`.** Like dividing by zero, the result is undefined and the program may crash.
+```text
+21
+```
+
+This pattern appears in many interview problems: reversing a number, checking palindromes and validating card numbers.
+
+## Negative numbers
+
+In C++ the result takes the sign of the **left** operand:
+
+```cpp
+-7 % 3    // -1
+7 % -3    //  1
+```
+
+So test oddness with `n % 2 != 0`, not `n % 2 == 1`, which fails for negatives. To get a result that is always zero or positive, use `((a % m) + m) % m`.
+
+## Rules
+
+- Both operands must be integers. For decimals, use `fmod` from `<cmath>`.
+- `x % 0` is undefined behaviour, like division by zero.
 
 ## Common mistakes
 
-- **Using `%` on decimals.**
-- **Thinking `%` is a percentage.** It is a remainder, not percent.
+- **Mixing up `/` and `%`.**
+- **Using `%` on a `double`.**
+- **Forgetting negative inputs.**
 
 ## Check yourself
 
-What do `20 % 6`, `8 % 2` and `3 % 10` give? Which of them tells you that the first number divides exactly by the second?
+1. What is `100 % 7`?
+2. What day is 100 days after a Monday?
+3. Write a program that counts the digits of a positive number.

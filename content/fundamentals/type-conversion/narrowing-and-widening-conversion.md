@@ -1,34 +1,30 @@
 ---
 title: Narrowing and widening conversion
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Conversions go in two directions. **Widening** goes from a smaller type to a bigger one, and it is safe. **Narrowing** goes from a bigger type to a smaller one, and it can lose information.
+Conversions differ in one thing that matters: **can every value of the source type fit in the destination?**
+
+- **Widening:** yes. The conversion is safe.
+- **Narrowing:** no. Information can be lost.
 
 ## Think of pouring water
 
-Pour a small cup of water into a large jug, and it all fits. That is widening. Now pour a large jug into a small cup. Some of it spills. That is narrowing. The only difference is whether the new container is big enough.
+From a cup into a jug, everything fits. From a jug into a cup, some may spill. The pouring is allowed either way, which is exactly the problem.
 
-## Widening: safe
+## The usual cases
 
-The value always fits in the new type, so nothing is lost:
+| Widening (safe) | Narrowing (risky) | What can be lost |
+| --- | --- | --- |
+| `char` → `int` | `int` → `char` | Range |
+| `short` → `int` → `long long` | `long long` → `int` | Range |
+| `float` → `double` | `double` → `float` | Precision and range |
+| `int` → `double` | `double` → `int` | The fraction |
 
-- `int` to `long long`
-- `int` to `double`
-- `float` to `double`
-- `char` to `int`
+One subtlety: `int` → `float` and `long long` → `double` can lose precision, even though the destination has a wider range.
 
-## Narrowing: risky
-
-The new type might be too small, so something can be lost:
-
-- `double` to `int`: the decimal part is cut off.
-- `int` to `short`: a big number may not fit.
-- `long long` to `int`: a big number may not fit.
-- `int` to `char`: a big number may not fit.
-
-## An example
+## Seeing it
 
 ```cpp
 #include <iostream>
@@ -36,50 +32,66 @@ using namespace std;
 
 int main() {
     int small = 42;
-    long long big = small;      // widening: safe
-    double d = small;           // widening: 42 becomes 42.0
-    cout << big << " " << d << endl;         // 42 42
+    long long big = small;            // widening
+    double d = small;                 // widening
+    cout << big << " " << d << endl;
 
     double pi = 3.99;
-    int cut = pi;               // narrowing: the .99 is lost
-    cout << cut << endl;                     // 3
+    int cut = pi;                     // narrowing: fraction lost
+    cout << cut << endl;
 
     int large = 70000;
-    short tiny = large;         // narrowing: 70000 does not fit in a short
-    cout << tiny << endl;                    // 4464 (on most computers)
+    short tiny = large;               // narrowing: does not fit
+    cout << tiny << endl;
+
+    int exact = 16777217;
+    float approx = exact;             // precision lost
+    cout << static_cast<int>(approx) << endl;
     return 0;
 }
 ```
 
-It prints `42 42`, then `3`, then `4464`. The first line is fine. The second lost its decimals. The third printed a number that has nothing to do with `70000`, because it did not fit.
+On a typical computer:
 
-## The danger
-
-C++ lets you do narrowing without complaint, and often without any warning. The program carries on with a wrong value, and you may not notice until much later. That makes it a sneaky kind of bug.
-
-## A safety net: curly brackets
-
-If you initialize with curly brackets, C++ refuses narrowing and gives an error instead of quietly losing data:
-
-```cpp
-int a = 3.9;      // allowed: stores 3, silently
-int b{3.9};       // error: narrowing is not allowed here
+```text
+42 42
+3
+4464
+16777216
 ```
 
-The error is annoying for a moment, but it is much better than a hidden bug.
+`70000` became `4464` because only the lowest 16 bits were kept (70000 - 65536). Nothing warned you while the program ran.
 
-## What to do
+## Your safety net: braces
 
-- **Prefer widening.** Pick a type big enough for the values you expect.
-- **Do narrowing on purpose.** If you really want the whole part of a decimal, use `static_cast<int>(...)` so it is clear to the reader.
-- **Check your ranges.** Before putting a big number into a small type, make sure it fits.
-- **Use `{ }` when you initialize** to let the compiler catch accidents.
+```cpp
+int a = 3.9;    // accepted, stores 3
+int b{3.9};     // compile error: narrowing
+```
+
+## Narrowing on purpose
+
+Sometimes you want it. Say so, and check the range first:
+
+```cpp
+long long total = 500;
+if (total >= INT_MIN && total <= INT_MAX) {   // from <climits>
+    int safe = static_cast<int>(total);
+}
+```
+
+## From experience
+
+Narrowing bugs hide because small test values work perfectly. They appear in production, when numbers grow. A famous case is the Ariane 5 rocket in 1996, lost after a large floating-point value was converted into a 16-bit integer it could not fit in.
 
 ## Common mistakes
 
-- **Not noticing a narrowing.** A `double` stored in an `int` just drops the decimals.
-- **Assuming rounding.** Narrowing cuts. It never rounds.
+- **Ignoring compiler warnings** about conversion. Add `-Wconversion` to see more of them.
+- **Assuming narrowing rounds.**
+- **Testing only with small numbers.**
 
 ## Check yourself
 
-Which of these is widening and which is narrowing? `long long x = 5;` and `int y = 9.7;`. What does `y` hold?
+1. Classify each: `long long x = 5;`, `int y = 9.7;`, `float f = 2.5;`.
+2. What does `y` hold?
+3. How does `{ }` initialization help you?

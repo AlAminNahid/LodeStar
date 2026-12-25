@@ -1,94 +1,99 @@
 ---
 title: Polymorphism
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Polymorphism means "many forms". In programming, it means that **the same call can do different things depending on which object receives it**.
-
-## Think of a remote control with one "play" button
-
-Press play on a music player and you hear a song. Press the same button on a video player and a film starts. The button is the same, but each device does the right thing for itself. You do not need to know what kind of device it is.
+**Polymorphism** means "many forms": the same name or call behaves differently depending on what it works with.
 
 ## Two kinds
 
-- **Compile-time polymorphism** is decided before the program runs. You have already met it: **function overloading**, where `square(int)` and `square(double)` share a name.
-- **Run-time polymorphism** is decided **while the program runs**, using inheritance and `virtual` functions. This is the one people usually mean, and the rest of this note is about it.
+| Kind | Chosen | Mechanism |
+| --- | --- | --- |
+| Compile-time | While building | Function and operator overloading, templates |
+| Run-time | While running | Virtual functions |
 
-## The idea
+Overloading you have seen: `square(int)` and `square(double)`. The rest of this note is about run-time polymorphism.
 
-Suppose a `Shape` has a function `area()`, and `Circle` and `Rectangle` each work it out differently. If you hold a list of shapes, you want to say `shape->area()` and get the right answer for each one, without checking what kind it is.
-
-For this to work, three things are needed:
-
-1. The parent function is marked **`virtual`**.
-2. The child writes its own version, and marks it **`override`**.
-3. You call it through a **pointer (or reference) to the base class**.
-
-## An example
+## Virtual functions
 
 ```cpp
 #include <iostream>
 using namespace std;
 
-class Shape {
+class Animal {
 public:
-    virtual double area() = 0;               // pure virtual: no body here
-    virtual ~Shape() {}                      // see the note below
+    virtual void speak() const { cout << "..." << endl; }
+    virtual ~Animal() = default;
 };
 
-class Circle : public Shape {
-    double r;
+class Dog : public Animal {
 public:
-    Circle(double radius) : r(radius) {}
-    double area() override {
-        return 3.14159 * r * r;
-    }
+    void speak() const override { cout << "Woof" << endl; }
 };
 
-class Rectangle : public Shape {
-    double w, h;
+class Cat : public Animal {
 public:
-    Rectangle(double width, double height) : w(width), h(height) {}
-    double area() override {
-        return w * h;
-    }
+    void speak() const override { cout << "Meow" << endl; }
 };
+
+void makeSpeak(const Animal& a) {   // knows only about Animal
+    a.speak();
+}
 
 int main() {
-    Circle c(2);
-    Rectangle r(3, 4);
-
-    Shape* shapes[2] = { &c, &r };           // base pointers to different kinds
-    for (int i = 0; i < 2; i++) {
-        cout << shapes[i]->area() << endl;   // the right version runs
-    }
+    Dog d;
+    Cat c;
+    makeSpeak(d);
+    makeSpeak(c);
     return 0;
 }
 ```
 
-It prints `12.5664` and then `12`. The loop is written once. Each pointer is a `Shape*`, but the call goes to the `Circle` version for the circle, and the `Rectangle` version for the rectangle. If you later add a `Triangle` class, this loop does not need to change.
+```text
+Woof
+Meow
+```
 
-## virtual, override and `= 0`
+`virtual` tells C++ to pick the function by the **actual object**, not by the type of the reference. Remove it and both calls print `...`.
 
-- **`virtual`** tells C++ to look at the real type of the object at run time. Without it, a call through a `Shape*` would always use `Shape`'s version.
-- **`override`** asks the compiler to check that you really are replacing a parent's `virtual` function. It catches typos in the name or the parameters.
-- **`= 0`** makes the function **pure virtual**: it has no body, and every child **must** provide one. A class with a pure virtual function is called an **abstract class**, and you cannot make an object of it. It is a plan for others to follow, and that is abstraction at work.
+- Polymorphism works through a **pointer or reference** to the base.
+- `override` asks the compiler to verify that you really are overriding. Always write it.
 
-## A virtual destructor
+## Abstract classes
 
-When a class is meant to be a base, give it a **virtual destructor**, as above. Otherwise, deleting a child object through a base pointer would run only the base's cleanup, which can leak memory.
+A **pure virtual** function (`= 0`) has no usable version in the base. A class with one is **abstract**: you cannot create objects of it. It defines a contract that derived classes must fulfil.
 
-## Why it matters
+```cpp
+class Shape {
+public:
+    virtual double area() const = 0;
+    virtual ~Shape() = default;
+};
+```
 
-Polymorphism lets you write code that works with a **general idea** (a shape, a payment, a notification) and does not care about the details. New kinds can be added later without changing the code that uses them.
+## Two traps
+
+**Virtual destructor.** If you delete a derived object through a base pointer, the base destructor must be `virtual`, otherwise the behaviour is undefined.
+
+**Slicing.** Passing a `Dog` **by value** as an `Animal` copies only the animal part, and the dog behaviour is lost. Pass by reference or pointer.
+
+## Going deeper: how it works
+
+Most compilers give each class with virtual functions a table of function addresses (a **vtable**), and each object a hidden pointer to it. A virtual call looks up the address at run time. The cost is tiny and rarely worth worrying about.
+
+## From experience
+
+Polymorphism is the cure for code like `if (type == "dog") ... else if (type == "cat") ...` repeated all over a project. Put the behaviour in the classes, and adding a new type touches one place.
 
 ## Common mistakes
 
-- **Forgetting `virtual`.** The base version runs, and the child's is ignored.
-- **Calling through an object copy, not a pointer or reference.** Polymorphism works only through pointers or references.
-- **Forgetting `override`,** and silently creating a different function by mistake.
+- **Forgetting `virtual`** in the base.
+- **A slightly different signature**, which creates a new function. `override` catches it.
+- **Passing by value.**
 
 ## Check yourself
 
-What would happen in the example if you removed `virtual` from a non-pure version of `area()` in `Shape`? Which version would a `Shape*` call?
+1. What prints if `speak` is not virtual?
+2. Why can you not create a `Shape`?
+3. Add a `Cow` without changing `makeSpeak`.

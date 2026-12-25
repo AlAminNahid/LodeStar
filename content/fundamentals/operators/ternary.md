@@ -1,24 +1,20 @@
 ---
 title: Ternary operator
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-The ternary operator is a short way to choose between two values, depending on a condition. It is the only operator that takes **three** parts, which is where the name comes from.
-
-## Think of a quick question
-
-"If it is raining, take an umbrella, otherwise take sunglasses." One condition, and two possible answers. The ternary operator writes that in one line.
-
-## How it looks
+The **conditional operator** `?:` chooses one of two values based on a condition. It is called *ternary* because it takes three operands.
 
 ```cpp
 condition ? valueIfTrue : valueIfFalse
 ```
 
-Read the `?` as "then" and the `:` as "otherwise". If the condition is `true`, you get the first value. If it is `false`, you get the second.
+Read `?` as "then" and `:` as "otherwise".
 
-## An example
+## An expression, not a statement
+
+The key difference from `if`: it **produces a value**, so you can use it inside another line.
 
 ```cpp
 #include <iostream>
@@ -26,43 +22,64 @@ Read the `?` as "then" and the `:` as "otherwise". If the condition is `true`, y
 using namespace std;
 
 int main() {
-    int score = 72;
-    string result = (score >= 50) ? "Pass" : "Fail";
-    cout << result << endl;                  // Pass
+    int age = 20;
+    string ticket = age >= 18 ? "Adult" : "Child";
+    cout << ticket << endl;
 
-    int a = 8, b = 3;
-    int bigger = (a > b) ? a : b;            // pick the larger one
-    cout << bigger << endl;                  // 8
+    int items = 1;
+    cout << items << (items == 1 ? " item" : " items") << endl;
 
-    int age = 15;
-    cout << (age >= 18 ? "Adult" : "Minor") << endl;   // Minor
+    int a = 7, b = 12;
+    int largest = a > b ? a : b;
+    cout << largest << endl;
     return 0;
 }
 ```
 
-It prints `Pass`, then `8`, then `Minor`.
+```text
+Adult
+1 item
+12
+```
 
-## Why it is useful
+## Why it matters with const
 
-It gives you a **value**, so you can use it right where you need it: in a variable, or inside `cout`. The longer way, with an `if` and an `else`, needs several lines and a separate variable. You will meet `if` and `else` in the next topic group. The ternary operator is a short version of the simplest kind.
+An `if` cannot initialize a constant after declaring it, but `?:` can:
 
-## When to use it, and when not to
+```cpp
+const double rate = isMember ? 0.10 : 0.0;
+```
 
-- **Use it** for a small, clear choice between two values.
-- **Do not use it** when the choice is complicated. A long ternary is harder to read than an `if`.
-- **Avoid nesting them.** A ternary inside another ternary is confusing, even to experienced programmers.
+## Only one side runs
 
-## Good to know
+Only the chosen branch is evaluated, so `count != 0 ? total / count : 0` is safe.
 
-- Both possible values should be the same type, or at least types that can be converted to each other. Mixing a number and text is an error.
-- Putting the condition in brackets, like `(score >= 50)`, makes it easier to read.
+## Types must agree
+
+Both branches need types that can be converted to a common one. `flag ? 1 : "one"` does not compile.
+
+## When not to use it
+
+Nesting quickly becomes unreadable:
+
+```cpp
+string g = m >= 80 ? "A" : m >= 60 ? "B" : m >= 40 ? "C" : "F";
+```
+
+If you must, lay it out one condition per line. Often an `if / else if` chain is better. And if the branches **do things** instead of choosing a value, use `if`.
+
+## From experience
+
+A good test: can you read the line aloud once and understand it? "The ticket is adult if age is at least 18, otherwise child." That is a good ternary.
 
 ## Common mistakes
 
-- **Forgetting the `:`** or the `?`.
-- **Mixing types** in the two answers.
-- **Cramming too much** into one line.
+- **Nesting several.**
+- **Forgetting brackets** around it inside `cout`.
+- **Using it for actions** rather than values.
 
 ## Check yourself
 
-Write one line that stores `"Even"` or `"Odd"` in a `string` called `kind`, depending on a whole number `n`. (Hint: you met `%` earlier.)
+1. Write one line that sets `sign` to `"positive"` or `"not positive"`.
+2. Find the smaller of two numbers with `?:`.
+3. Rewrite `if (x > 0) y = x; else y = -x;` as one line. What does it compute?

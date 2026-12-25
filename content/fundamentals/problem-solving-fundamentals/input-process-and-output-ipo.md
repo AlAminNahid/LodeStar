@@ -1,32 +1,30 @@
 ---
 title: Input, process and output (IPO)
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-IPO stands for **input, process, output**. It is a simple way to look at any program: it takes something in, does some work on it, and gives something back.
+**IPO** stands for **input, process, output**. It is the basic shape of computing: data comes in, work is done on it, and a result goes out. Seeing a problem this way turns a vague task into three concrete questions.
 
 ## Think of a vending machine
 
-You put in coins and press a button. That is the **input**. Inside, the machine checks the money and picks your snack. That is the **process**. Then the snack drops out. That is the **output**.
+You insert coins and press a button: **input**. The machine checks the money and selects the item: **process**. The snack drops and you get change: **output**.
 
-Every program works like this, from a tiny calculator to a huge website.
+It also remembers how many snacks are left. That remembered information is called **state** or **storage**, and it is why the fuller model is often written as input, process, output and storage.
 
 ## The three parts
 
-- **Input** is the data your program starts with. It can come from the person using it (typing a number), from a file, or it can simply be fixed values inside the code.
-- **Process** is the work done on that data. It is the calculating, comparing and deciding. This is where most of your thinking goes.
-- **Output** is the result your program gives back. It might be text on the screen, a saved file, or a number.
+- **Input** can come from the keyboard, a mouse click, a file, a sensor, a database or another program.
+- **Process** is the calculating, comparing, sorting and deciding. Most of your thinking goes here.
+- **Output** can be text on a screen, a saved file, a sound, or data sent to another program.
 
-## An example
+## A worked example
 
 > Read two numbers and print their average.
 
-- **Input:** two numbers typed by the user.
-- **Process:** add them, then divide by 2.
-- **Output:** the average.
-
-Here it is in C++:
+| Input | Process | Output |
+| --- | --- | --- |
+| two numbers | add them, divide by 2 | the average |
 
 ```cpp
 #include <iostream>
@@ -34,30 +32,58 @@ using namespace std;
 
 int main() {
     double a, b;
-    cin >> a >> b;                 // input: the user types two numbers
-    double average = (a + b) / 2;  // process: add them, divide by 2
-    cout << average << endl;       // output: show the result
+    cin >> a >> b;                   // input
+    double average = (a + b) / 2;    // process
+    cout << average << endl;         // output
     return 0;
 }
 ```
 
-If the user types `6 10`, the program prints `8`. You do not need to understand every symbol yet. Look at how the code follows the same three parts as the sentence above.
+For the input `6 10` it prints `8`, and for `3 4` it prints `3.5`.
 
-## Good to know
+## Work backwards from the output
 
-- **Some programs have no input.** A program that just prints "Hello" only has an output.
-- **The process can have many steps.** Our example had one. Real programs often have dozens.
-- **There can be more than one input or output.** A program might read a name and an age, and print two lines.
+Experienced developers often start at the **end**:
 
-## A habit that helps
+1. What exactly must come out?
+2. What do I need in order to calculate that?
+3. Which of those am I given, and which must I compute?
 
-When you are stuck, ask two questions: "What do I have?" and "What do I need?" The first is your input and the second is your output. The process is the gap you must fill.
+For "print the final price after tax", you need the price and the tax rate. If nobody gives you the rate, you have found a missing input before writing a line.
+
+## Never trust input
+
+The process assumes the input makes sense. Real users type letters where numbers belong. A careful program checks first:
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+    int age;
+    if (!(cin >> age) || age < 0) {   // reading failed, or value is impossible
+        cout << "Please enter a valid age." << endl;
+        return 1;                     // non-zero means something went wrong
+    }
+    cout << "Next year you will be " << age + 1 << endl;
+    return 0;
+}
+```
+
+This is called **input validation**. In large systems it is also a matter of security, because a great many attacks begin with input the programmer did not expect.
+
+## From experience
+
+Keep the three parts **separate** in your code. A calculation that reads from the keyboard and prints in the middle can only ever be used one way. A calculation that just takes values and returns a result can be reused and tested. You will learn to do this with functions.
 
 ## Common mistakes
 
-- **Mixing the parts together.** Finish the calculation first, then print. Printing in the middle of the work makes code confusing.
-- **Forgetting an input.** If your formula needs a value, make sure it comes from somewhere.
+- **Mixing reading, calculating and printing** in one tangle.
+- **Using a value that was never input or assigned.**
+- **Assuming input is always valid.**
 
 ## Check yourself
 
-You want to turn a temperature in Celsius into Fahrenheit using `F = C × 9 / 5 + 32`. What is the input? What is the process? What is the output?
+1. Identify input, process and output for converting Celsius to Fahrenheit with `F = C * 9 / 5 + 32`.
+2. What is the stored state in an online shopping basket?
+3. Write a program that reads the width and height of a room and prints its area, refusing negative values.

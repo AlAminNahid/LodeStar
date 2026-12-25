@@ -1,66 +1,90 @@
 ---
 title: Character (char)
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A `char` holds a single character: one letter, one digit or one symbol, like `'A'`, `'7'` or `'!'`.
-
-## Think of one tile in a word game
-
-Each tile has exactly one letter on it. A `char` is like one tile. A whole word needs many tiles, and that is what the `string` type is for.
-
-## Writing a character
-
-A character goes in **single quotes**:
+A `char` holds a single character: a letter, a digit, a symbol or a control code such as "new line". It is **1 byte** in size.
 
 ```cpp
 char grade = 'A';
 ```
 
-Double quotes mean something different. `"A"` is text (a string), while `'A'` is a single character. Mixing them up is a very common beginner error.
+Single quotes make a character. Double quotes make text. `'A'` and `"A"` are different things.
 
-## The hidden secret: letters are numbers
+## Characters are numbers
 
-Computers only understand numbers, so every character has a number code. The letter `'A'` is `65`, `'B'` is `66`, `'a'` is `97`, and `'0'` is `48`. This table of codes is called **ASCII**. A `char` is really a very small whole number that the computer shows as a letter.
+A computer stores only numbers, so each character has a code. The standard table for the basic English characters is **ASCII**.
 
-You can see it when you do arithmetic on a `char`:
+| Characters | Codes |
+| --- | --- |
+| `'0'` to `'9'` | 48 to 57 |
+| `'A'` to `'Z'` | 65 to 90 |
+| `'a'` to `'z'` | 97 to 122 |
+| space | 32 |
+
+You do not need to memorise the numbers. You need to know the three ranges are **continuous**, which makes character arithmetic work.
+
+## Arithmetic with characters
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    char grade = 'A';
-    cout << grade << endl;       // A
-    cout << grade + 1 << endl;   // 66  (the code for 'A' is 65, plus 1)
+    char letter = 'A';
+    cout << letter << endl;
+    cout << letter + 1 << endl;                      // promoted to int
+    cout << static_cast<char>(letter + 1) << endl;   // back to a character
 
-    char next = grade + 1;       // store that number back into a char
-    cout << next << endl;        // B
+    char digit = '7';
+    int value = digit - '0';                         // '7' to the number 7
+    cout << value * 2 << endl;
+
+    char upper = static_cast<char>('g' - 'a' + 'A'); // lower to upper case
+    cout << upper << endl;
     return 0;
 }
 ```
 
-It prints `A`, then `66`, then `B`. Adding `1` to `'A'` moves to the next letter in the code table.
+```text
+A
+66
+B
+14
+G
+```
 
-## Special characters
+`digit - '0'` is a technique you will use constantly. The character `'7'` has code 55, `'0'` has 48, and the difference is 7.
 
-Some characters cannot be typed directly, so we write them with a backslash:
+## Escape sequences
 
-- `'\n'` is a new line.
-- `'\t'` is a tab.
-- `'\''` is a single quote.
+| Code | Meaning |
+| --- | --- |
+| `'\n'` | New line |
+| `'\t'` | Tab |
+| `'\''` | Single quote |
+| `'\\'` | Backslash |
+| `'\0'` | Null character, which marks the end of a C-style string |
 
-## Good to know
+## Going deeper: beyond English
 
-- The digit character `'7'` is **not** the number `7`. It is a character with the code `55`.
-- A `char` stores exactly one character. Writing `'AB'` is a mistake: the compiler warns you, and the value is not what you expect.
+One byte gives only 256 patterns, far too few for the world's writing systems. Modern text uses **Unicode**, usually encoded as **UTF-8**, where one visible character may take several bytes. A Bangla letter or an emoji does **not** fit in one `char`. Keep that in mind whenever real users' names are involved.
+
+Whether plain `char` is signed or unsigned depends on the platform. If you need small numbers, say `signed char` or `unsigned char`.
+
+## From experience
+
+Use the library rather than memorising ranges: `<cctype>` offers `isdigit`, `isalpha`, `toupper` and others. They state your intention clearly.
 
 ## Common mistakes
 
-- **Using double quotes for one character.** `char c = "A";` is an error.
-- **Treating `'5'` as the number 5** when doing maths.
+- **`char c = "A";`** which mixes a character with text.
+- **Treating `'5'` as the number 5.**
+- **Assuming one `char` is one visible character** in any language.
 
 ## Check yourself
 
-What does `char c = 'C'; cout << c + 2;` print, a letter or a number? What would you need to change to print a letter?
+1. What does `'C' + 2` print, and how would you print `E` instead?
+2. Convert the character `'9'` to the number 9.
+3. Why can the text of a Bangla word be longer in bytes than it looks?

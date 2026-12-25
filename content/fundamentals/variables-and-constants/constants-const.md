@@ -1,58 +1,98 @@
 ---
 title: Constants (const)
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A constant is a named value that cannot change after you set it. In C++ you make one by putting the word `const` in front of a variable.
+A **constant** is a named value that cannot be changed after it is created. In C++ you declare one with `const`. It is a promise that the compiler enforces for you.
 
-## Think of a fixed rule
+## Why constants matter
 
-Your date of birth, the number of days in a week and the value of pi never change. You would not want your program to change them by accident either. A constant is a way of saying to the computer: "this value is fixed, and stop me if I ever try to change it."
+Compare these two lines:
 
-## An example
+```cpp
+total = price + price * 0.15;
+total = price + price * TAX_RATE;
+```
+
+The first contains a **magic number**: a value with no explanation. The second says what it means. Constants give you three things:
+
+- **Meaning:** the name explains the value.
+- **One place to change:** update the rate once, not in twenty places.
+- **Protection:** accidental changes are rejected before the program runs.
+
+## Declaring one
+
+A constant must be initialized at once, because you can never assign to it later.
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    const double PI = 3.14159;      // a constant: it cannot change
-
+    const double PI = 3.14159;
     double radius = 2;
-    double area = PI * radius * radius;
-    cout << area << endl;           // prints 12.5664
-
-    // PI = 3;                      // error: PI is const, so it cannot be changed
+    cout << PI * radius * radius << endl;
+    // PI = 3;          // error: assignment of read-only variable
     return 0;
 }
 ```
 
-The program prints `12.5664`. If you remove the `//` from the line `PI = 3;`, the program will refuse to compile. That is the point: the computer catches the mistake for you, before the program ever runs.
+```text
+12.5664
+```
 
-## Rules
+## Run time and compile time
 
-- **Give it a value straight away.** A constant has to be initialized when you declare it, because you cannot assign to it afterwards.
-- **You cannot change it later.** Any attempt is a compile error.
-- **Name it clearly.** Many programmers write constants in capital letters, like `PI` or `MAX_SCORE`, so they stand out. That is a habit, not a rule.
+A `const` value may be decided while the program runs:
 
-## Why use constants
+```cpp
+int age;
+cin >> age;
+const int ageAtStart = age;   // fixed from now on
+```
 
-- **They explain the number.** Compare `price * 0.15` with `price * TAX_RATE`. The second tells you what the number means.
-- **They are easy to update.** If the tax rate changes, you change it in one place, not in twenty.
-- **They prevent accidents.** You cannot overwrite a value that should never change.
+`constexpr` is stronger: the value must be known **when the program is compiled**.
 
-A random number written straight into the code, like `0.15`, with no explanation, is called a *magic number*. Constants are the cure for magic numbers.
+```cpp
+constexpr int SECONDS_PER_HOUR = 60 * 60;
+int slots[SECONDS_PER_HOUR];     // allowed: the size is known in advance
+```
 
-## Good to know
+| | `const` | `constexpr` |
+| --- | --- | --- |
+| Can change later | No | No |
+| Value may come from user input | Yes | No |
+| Usable where a compile-time value is needed | Only if initialized with one | Yes |
 
-C++ also has a keyword called `constexpr`, which is used for values known before the program runs. You do not need it yet. `const` is enough for now.
+A useful rule: use `constexpr` for fixed values you know while writing the code, and `const` for values fixed once at run time.
+
+## Why not `#define`?
+
+Older code writes `#define PI 3.14159`. That is plain text replacement, done before compilation. It has no type and ignores scope. Prefer `const` or `constexpr`.
+
+## Going deeper: const in functions
+
+`const` also documents what a function will not change:
+
+```cpp
+void printName(const string& name);   // reads the name, cannot modify it
+```
+
+The `&` means the function works with the original instead of a copy. You will study this with function parameters. It is one of the most common lines in professional C++.
+
+## From experience
+
+Many senior developers make a variable `const` **by default** and remove the word only when it really must change. It tells the reader, "you do not need to watch this one", which makes long functions far easier to follow.
 
 ## Common mistakes
 
-- **Declaring a constant without a value.** `const int MAX;` is an error.
-- **Using a plain variable** for something that should never change, and then changing it by accident.
+- **`const int MAX;`** with no value.
+- **Repeating a raw number** in several places instead of naming it.
+- **Naming the value instead of the meaning:** `const int TEN = 10;` helps nobody. `MAX_ATTEMPTS` does.
 
 ## Check yourself
 
-You are writing a shop program, and the tax rate is 15%. Write the line that makes it a constant, and say why that is better than typing `0.15` in several places.
+1. Name a tax rate of 15% as a constant.
+2. Which of these can be `constexpr`: the number of days in a week, the user's age, the size of a chess board?
+3. Why is `const` better than a comment saying "do not change this"?

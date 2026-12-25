@@ -1,77 +1,108 @@
 ---
 title: Explicit type conversion
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Explicit type conversion is when you tell C++ yourself to change a value from one type to another. It is also called **casting**. You do it when you want a conversion to happen, and you want it to be clear in the code.
+**Explicit conversion**, or **casting**, is a type change that you ask for in the code. It says to every reader: "this conversion is intentional."
 
-## Think of ordering the translator
+## `static_cast`
 
-Last time, a translator stepped in on their own. This time, you say clearly: "please translate this to French." You are in charge of when and how it happens, and anyone reading the code can see it.
-
-## How to write it
-
-The recommended way in C++ is `static_cast`:
+The standard C++ form for everyday conversions:
 
 ```cpp
-static_cast<double>(total)
+static_cast<TargetType>(value)
 ```
-
-Read it as "treat `total` as a `double`". You put the type you want inside the angle brackets, and the value in the round brackets.
-
-## An example
-
-Here is the classic problem: finding an average of two whole numbers.
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int total = 7;
-    int count = 2;
+    int total = 7, count = 2;
 
-    double bad = total / count;                        // 3, decimals lost
-    double good = static_cast<double>(total) / count;  // 3.5
+    double wrong = total / count;                        // too late
+    double right = static_cast<double>(total) / count;   // convert first
+    cout << wrong << " " << right << endl;
 
-    cout << bad << endl;                // 3
-    cout << good << endl;               // 3.5
-
-    int cut = static_cast<int>(3.9);    // 3: it cuts, it does not round
-    cout << cut << endl;                // 3
-
-    cout << static_cast<int>('A') << endl;   // 65: the code of 'A'
+    cout << static_cast<int>(3.9) << " " << static_cast<int>(-3.9) << endl;
+    cout << static_cast<int>('A') << endl;
+    cout << static_cast<char>(97) << endl;
     return 0;
 }
 ```
 
-It prints `3`, `3.5`, `3` and `65`.
+```text
+3 3.5
+3 -3
+65
+a
+```
 
-## Why `good` works
+Three things to notice:
 
-In `static_cast<double>(total) / count`, the cast turns `total` into `7.0` **before** the division. Now one side is a decimal, so C++ does decimal division and gets `3.5`. In `bad`, the division happened first, with two `int` values, so the decimals were gone before the result was stored.
+- The cast must happen **before** the division. `static_cast<double>(total / count)` is still `3`.
+- Converting to `int` **truncates** towards zero. It never rounds.
+- A cast creates a new temporary value. `total` itself is unchanged.
 
-**Cast the value before you divide, not after.**
+## When you want rounding
 
-## Good to know
+```cpp
+#include <iostream>
+#include <cmath>
+using namespace std;
 
-- **A cast does not change the variable.** `total` is still the `int` `7`. The cast makes a temporary converted copy for that one line.
-- **It does not round.** `static_cast<int>(3.9)` gives `3`. It cuts off the decimal part.
-- **There is an older style:** `(double)total`. It works, but `static_cast` is clearer and safer, so prefer it.
+int main() {
+    cout << round(3.5) << " " << floor(3.9) << " " << ceil(3.1) << endl;
+    return 0;
+}
+```
 
-## When to use it
+```text
+4 3 4
+```
 
-- When you need a decimal result from whole numbers.
-- When you want the number code of a character, or the character for a number code.
-- When you want to show the reader that a conversion is intentional.
+## Text and numbers
+
+A cast does **not** turn text into a number. Use the conversion functions:
+
+```cpp
+int n = stoi("42");            // text to int
+double x = stod("3.14");       // text to double
+string s = to_string(99);      // number to text
+```
+
+`stoi` and `stod` report bad input by throwing an error.
+
+## The C-style cast
+
+```cpp
+double d = (double)total;
+```
+
+It works, but it can silently perform dangerous conversions, and it is hard to find in a large project. `static_cast` refuses nonsense and is easy to search for.
+
+## Going deeper: the other casts
+
+| Cast | Purpose |
+| --- | --- |
+| `static_cast` | Ordinary, checked-at-compile-time conversions |
+| `dynamic_cast` | Safely moving down a class hierarchy |
+| `const_cast` | Removing `const`, rarely justified |
+| `reinterpret_cast` | Treating raw bits as another type, low-level only |
+
+## From experience
+
+A cast is you overriding the compiler. Before adding one to silence a warning, ask what the warning was protecting you from. Often the real fix is to choose a better type at the start.
 
 ## Common mistakes
 
-- **Casting too late.** `static_cast<double>(total / count)` divides first, so it is still `3`.
-- **Expecting rounding** when you cast a decimal to an `int`.
-- **Casting just to silence a warning**, without thinking about whether data is lost.
+- **Casting the result** instead of an operand.
+- **Expecting rounding** from a cast.
+- **Casting away a warning** without checking the range.
 
 ## Check yourself
 
-You have `int sum = 10;` and `int n = 4;`. Write the line that gives the average as `2.5`.
+1. Print the average of `int sum = 10, n = 4;` as `2.5`.
+2. What is `static_cast<int>(-2.7)`?
+3. How would you turn the text `"2026"` into a number?

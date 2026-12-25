@@ -1,28 +1,40 @@
 ---
 title: What is a program?
-reviewed: 2026-12-25
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A program is a list of instructions that a computer follows to do a task. **Programming** is the work of writing those instructions.
+A **program** is a precise set of instructions that tells a computer how to turn some input into a useful result. **Programming** is the work of designing those instructions, writing them in a language, and making sure they behave correctly.
 
-The apps on your phone, the websites you visit and the software in a washing machine are all programs.
+The second half of that definition matters. Typing code is the visible part of the job. Deciding *what* the computer should do, and proving that it does it, is the real skill.
 
-## Think of a recipe
+## The mental model
 
-A recipe tells a cook what to do, one step at a time. A program does the same for a computer.
+A computer is a machine that can do a small number of very simple things, extremely fast:
 
-The difference is that a cook can guess. If a recipe forgets to say "switch on the stove", the cook still does it. A computer never guesses. It does exactly what is written, in the order it is written.
+- **Store** a value in memory.
+- **Read** that value back.
+- **Calculate** with values (add, compare and so on).
+- **Decide** which instruction comes next.
+- **Communicate** with the outside world: keyboard, screen, disk, network.
 
-## A small example
+Every program you have ever used, from a calculator to a video game, is built by combining these few actions millions of times. Your job as a programmer is to combine them in the right order.
 
-Here are the instructions for greeting someone, in plain words:
+## A recipe, with one important difference
+
+A recipe lists steps for a cook. A program lists steps for a computer. The difference is that a cook uses common sense and a computer has none.
+
+If a recipe forgets to say "switch on the stove", the cook does it anyway. A computer does **exactly what is written**, even when that is obviously not what you meant. It does not guess, and it does not get bored or take shortcuts.
+
+## Your instructions, as code
+
+In plain words, a greeting program looks like this:
 
 1. Ask for the person's name.
 2. Remember the name.
-3. Say hello, followed by the name.
+3. Greet the person by name.
 
-And here is the same thing in C++:
+In C++:
 
 ```cpp
 #include <iostream>
@@ -30,25 +42,44 @@ And here is the same thing in C++:
 using namespace std;
 
 int main() {
-    string name;
-    cout << "What is your name? ";   // step 1: ask
-    cin >> name;                     // step 2: remember
-    cout << "Hello, " << name;       // step 3: say hello
+    string name;                      // a place in memory for the name
+    cout << "What is your name? ";    // 1. ask
+    cin >> name;                      // 2. remember
+    cout << "Hello, " << name << endl; // 3. greet
     return 0;
 }
 ```
 
-Do not worry about the symbols yet. Notice that each plain step became a line of code.
+If you type `Sara`, it prints `Hello, Sara`. Do not worry about the symbols yet. Notice that each plain step became one line of code, and that the order of the lines is the order of the steps.
 
-## Why we need programmers
+## The life of a program
 
-A computer is very fast but has no ideas of its own. Someone has to decide what it should do and spell out every step. That someone is the programmer.
+1. **The problem.** Someone needs something done.
+2. **The plan.** You work out the steps in plain language.
+3. **The source code.** You write the steps in a programming language.
+4. **Translation.** A tool converts your code into instructions the processor understands.
+5. **Execution.** The computer loads the program into memory and runs it.
+6. **Testing and fixing.** You check the results and correct what is wrong.
+7. **Maintenance.** Real software keeps changing for years after the first version.
+
+Beginners tend to jump from step 1 to step 3. Experienced developers spend a surprising amount of time on step 2, because a mistake in the plan is far cheaper to fix than a mistake in finished code.
+
+## Going deeper: a program and a process
+
+A **program** is a file sitting on your disk. It does nothing by itself. When you run it, the operating system copies it into memory and gives it processor time. That running copy is called a **process**. If you open the same program twice, you have one program and two processes, each with its own memory.
+
+## From experience
+
+Code is read far more often than it is written, mostly by people: your teammates, and you six months later. A good program is not only one that works. It is one that another person can understand and safely change.
 
 ## Common mistakes
 
-- **Thinking programming means memorising code.** The main skill is working out the steps. You can look up how to write them.
+- **Treating programming as memorising syntax.** Syntax can be looked up. Breaking a problem into exact steps is what you are really learning.
 - **Assuming the computer knows what you meant.** It only knows what you wrote.
+- **Reading without typing.** You learn to program the way you learn to swim: by doing it.
 
 ## Check yourself
 
-Write the instructions for brushing your teeth, as if for someone who does only what you say. Which steps did you nearly forget?
+1. Write instructions for brushing your teeth, for someone who does only what you say. Which steps did you nearly forget?
+2. Name three programs you used today. For each, what was the input and what was the output?
+3. In your own words, what is the difference between a program and a process?

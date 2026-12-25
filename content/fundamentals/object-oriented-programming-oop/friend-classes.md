@@ -1,90 +1,81 @@
 ---
 title: Friend classes
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A friend class is a whole class that has been given permission to use another class's **private** members. It is a friend function's bigger sibling: instead of one function being trusted, every function of a class is.
+When a class declares another as a **friend class**, **every** member function of that other class can access its private and protected members.
 
-## Think of a mechanic and a car
+## Think of a mechanic
 
-You hand your car keys to your mechanic, who can open the bonnet and adjust anything inside. The mechanic is not part of the car, but the two work so closely that the mechanic needs full access. Meanwhile, you do not get to walk around the mechanic's workshop and use their tools. The trust goes one way.
+A car keeps its engine out of reach of drivers. A mechanic is trusted to open it and work on any part.
 
-## How to write it
-
-Inside the class that is giving permission, write `friend class` and the other class's name:
-
-```cpp
-class Engine {
-private:
-    int horsepower = 100;
-    friend class Mechanic;        // Mechanic may use Engine's private parts
-};
-```
-
-Now every member function of `Mechanic` can see `Engine`'s private members.
-
-## An example
+## Example
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 class Engine {
-private:
-    int horsepower = 100;
-    friend class Mechanic;            // the permission
+    int temperature = 90;
+    friend class Mechanic;          // trust the whole class
 };
 
 class Mechanic {
 public:
-    void report(const Engine& e) {
-        cout << "Horsepower: " << e.horsepower << endl;   // reads a private member
+    void inspect(const Engine& e) const {
+        cout << e.temperature << endl;
     }
-    void tune(Engine& e) {
-        e.horsepower += 50;                               // changes a private member
+    void cool(Engine& e) const {
+        e.temperature -= 10;
     }
 };
 
 int main() {
-    Engine e;
+    Engine engine;
     Mechanic m;
-
-    m.report(e);        // Horsepower: 100
-    m.tune(e);
-    m.report(e);        // Horsepower: 150
+    m.inspect(engine);
+    m.cool(engine);
+    m.inspect(engine);
     return 0;
 }
 ```
 
-It prints `Horsepower: 100`, then `Horsepower: 150`. Outside code could never touch `horsepower`, but `Mechanic` can.
+```text
+90
+80
+```
 
-## The rules
+## Three rules
 
-Friendship is deliberately limited:
+| Rule | Meaning |
+| --- | --- |
+| **Not mutual** | `Engine` cannot see `Mechanic`'s private members |
+| **Not inherited** | A class derived from `Mechanic` is not a friend |
+| **Not transitive** | A friend of `Mechanic` is not a friend of `Engine` |
 
-- **It is one way.** `Engine` made `Mechanic` a friend. That does **not** let `Engine` see the private parts of `Mechanic`. If it should go both ways, each class must name the other.
-- **It is not inherited.** A class that inherits from `Mechanic` does **not** become a friend of `Engine` automatically.
-- **It is not passed on.** A friend of a friend is not a friend.
+## Where it is reasonable
 
-## When it makes sense
+- Two classes that are really **one design** split in two, such as a container and its iterator.
+- A **builder** that sets up an object's private state.
+- A **test class** that needs to inspect internals, though testing through the public interface is usually better.
 
-- **Two classes designed together,** like a container and its iterator, or a list and its nodes.
-- **A "manager" class** that needs to set up or inspect another class's internals.
+## The cost
 
-If you find yourself using friend classes often, stop and think. A good alternative is to give the class a clear public interface, so that others do not need to look inside.
+Friendship creates **tight coupling**: change `Engine`'s private data and `Mechanic` may break. The whole point of private members was to be free to change them.
 
-## Good to know
+## From experience
 
-- Naming the class is enough. The friend class's definition can come later, as long as the compiler has seen its name (`friend class Mechanic;` introduces the name).
-- You can make just one function of another class a friend, instead of the whole class, if you want to give less access.
+Treat a friend class as something that needs justifying in a code review. Often the better design is a small public function that does exactly what the other class needs, or moving the behaviour into the class that owns the data.
 
 ## Common mistakes
 
-- **Assuming friendship goes both ways.**
-- **Expecting child classes to inherit it.**
-- **Using friends to avoid designing a proper interface.** It makes the code hard to change later.
+- **Expecting friendship to work both ways.**
+- **Making many classes friends**, which removes encapsulation in practice.
+- **Using it to silence an access error** without rethinking the design.
 
 ## Check yourself
 
-In the example, can `Engine` use the private members of `Mechanic`? What single line would you have to add, and where, to allow that?
+1. Can `Engine` read a private member of `Mechanic` here?
+2. Give one example where two classes belong closely together.
+3. How could `Engine` offer cooling without any friend?

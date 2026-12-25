@@ -1,60 +1,88 @@
 ---
 title: Variable naming conventions
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A naming convention is an agreed way of choosing names, so that code is easy to read. There are two parts: **rules** that C++ forces on you, and **conventions** that programmers follow to be clear.
+A name is the first piece of documentation your code has. There are **rules**, which the compiler enforces, and **conventions**, which make code pleasant to read.
 
-## Think of labelling jars
+## The rules
 
-Look at a kitchen shelf. A jar labelled `sugar` is clear. A jar labelled `x` makes you open it to find out. Good names save the reader, and that reader is often you, a month from now.
+- Letters, digits and underscore `_` only.
+- The first character cannot be a digit.
+- No spaces or hyphens.
+- Not a **keyword** such as `int`, `class`, `return` or `if`.
+- **Case sensitive**: `age`, `Age` and `AGE` are three names.
 
-## The rules (the computer enforces these)
+Also avoid names that start with an underscore followed by a capital letter, and names containing a double underscore. These are reserved for the compiler and its libraries.
 
-- Use only letters, digits and the underscore `_`.
-- A name cannot start with a digit. `2nd` is not allowed, but `second` is.
-- A name cannot contain spaces. Use `my_age` or `myAge`, not `my age`.
-- A name cannot be a **keyword**, a word C++ already uses, such as `int`, `return` or `if`.
-- Names are **case sensitive**. `age`, `Age` and `AGE` are three different variables.
+## The common styles
 
-## The conventions (good habits)
+| Style | Example | Often used for |
+| --- | --- | --- |
+| `camelCase` | `totalPrice` | Variables and functions |
+| `snake_case` | `total_price` | Variables and functions (standard library style) |
+| `PascalCase` | `BankAccount` | Types and classes |
+| `UPPER_SNAKE_CASE` | `MAX_USERS` | Constants |
 
-- **Say what it holds.** `studentAge` is better than `x` or `a1`.
-- **Pick one style and keep it.** The two common styles are:
-  - `camelCase`: the first word is lower case, the next words start with a capital, like `totalPrice`.
-  - `snake_case`: words are lower case and joined with underscores, like `total_price`.
-- **Keep it a sensible length.** Long enough to be clear, short enough to type. `count` is fine. `theNumberOfStudentsInTheClass` is too much.
-- **Avoid confusing names.** Do not use `l` (a small L) or `O`, because they look like `1` and `0`.
+C++ has no single official style. **Follow the style of the project you are in.** Consistency matters more than which style it is.
 
-Short names like `i` are acceptable in a tiny loop, which you will meet later. Anywhere else, use a real name.
+## What makes a name good
 
-## An example
+- **It says what the value means**, not what type it is: `studentCount`, not `intNumber`.
+- **It includes units when they matter:** `timeoutSeconds`, `priceInCents`. Unit confusion causes real, expensive bugs.
+- **A yes or no value reads like a question:** `isActive`, `hasPermission`, `canEdit`.
+- **A collection is plural:** `prices`, `students`.
+- **Its length fits its reach.** `i` is fine for a three line loop. Something used across a large file needs a fuller name.
+
+## Before and after
+
+```cpp
+double d = p * q * (1 - r);
+```
+
+```cpp
+double amountDue = unitPrice * quantity * (1 - discountRate);
+```
+
+Both do the same thing. Only the second one explains itself. A complete version:
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int studentAge = 18;       // camelCase: clear and readable
-    int total_price = 250;     // snake_case: also fine, just don't mix both
+    const double DISCOUNT_RATE = 0.10;
+    double unitPrice = 20;
+    int quantity = 3;
+    bool isMember = true;
 
-    // int 2nd = 5;            // not allowed: starts with a digit
-    // int my age = 5;         // not allowed: contains a space
-    // int return = 5;         // not allowed: return is a keyword
-
-    cout << studentAge << " " << total_price << endl;   // 18 250
+    double amountDue = unitPrice * quantity;
+    if (isMember) {
+        amountDue = amountDue * (1 - DISCOUNT_RATE);
+    }
+    cout << amountDue << endl;
     return 0;
 }
 ```
 
+```text
+54
+```
+
+## From experience
+
+If you struggle to name something, you often do not yet understand what it is for. Treat that as a signal to think, not to type `temp2`. And when the meaning of a value changes, rename it. Modern editors rename every use safely in one step.
+
 ## Common mistakes
 
-- **Names that say nothing.** `a`, `temp2` and `data` make the code hard to follow.
-- **Mixing styles** in one program, such as `totalPrice` next to `final_score`.
-- **Mixing up capital letters.** `Total` and `total` are different, so the program may not compile.
+- **Meaningless names:** `a`, `x1`, `data`, `stuff`.
+- **Look-alike characters:** `l`, `1`, `O`, `0`.
+- **Misleading names:** a `userList` that holds one user is worse than a vague name.
+- **Mixed styles** in one file.
 
 ## Check yourself
 
-Which of these are valid names, and which of the valid ones is the clearest for the price of a ticket?
-`ticket price`, `ticketPrice`, `1price`, `price_of_ticket`, `class`
+1. Which are valid: `ticket price`, `ticketPrice`, `1price`, `price_2`, `class`?
+2. Improve these names: `int n; // number of students`, `bool flag; // user logged in`.
+3. Why is `delaySeconds` better than `delay`?

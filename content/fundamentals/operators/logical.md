@@ -1,85 +1,102 @@
 ---
 title: Logical operators
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Logical operators combine true or false answers into one bigger answer. They let you ask questions with more than one condition.
+**Logical operators** combine or reverse boolean values, so that one decision can depend on several conditions.
 
-## Think of rules for entering a cinema
+| Operator | Name | True when |
+| --- | --- | --- |
+| `&&` | AND | **both** sides are true |
+| `\|\|` | OR | **at least one** side is true |
+| `!` | NOT | the operand is false |
 
-"You can enter if you have a ticket **and** you are old enough." "You get a discount if you are a student **or** a senior." "You may not enter if you are **not** wearing a shirt." Those words, *and*, *or* and *not*, are exactly what logical operators are.
+## Truth table
 
-## The three operators
+| a | b | `a && b` | `a \|\| b` | `!a` |
+| --- | --- | --- | --- | --- |
+| true | true | true | true | false |
+| true | false | false | true | false |
+| false | true | false | true | true |
+| false | false | false | false | true |
 
-| Operator | Name | Meaning |
-| -------- | ---- | ------- |
-| `&&` | AND | `true` only when **both** sides are true |
-| `\|\|` | OR | `true` when **at least one** side is true |
-| `!` | NOT | flips `true` to `false`, and `false` to `true` |
+## A cinema rule
 
-## Truth tables
-
-A truth table shows every possible result:
-
-| `a` | `b` | `a && b` | `a \|\| b` |
-| --- | --- | -------- | ---------- |
-| true | true | true | true |
-| true | false | false | true |
-| false | true | false | true |
-| false | false | false | false |
-
-And for NOT: `!true` is `false`, and `!false` is `true`.
-
-## An example
+> You may enter if you have a ticket, and you are an adult or are with one.
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int age = 20;
     bool hasTicket = true;
+    int age = 15;
+    bool withAdult = true;
 
-    cout << boolalpha;
-    cout << (age >= 18 && hasTicket) << endl;     // true  (both are true)
-    cout << (age < 18 || hasTicket) << endl;      // true  (the second is true)
-    cout << !hasTicket << endl;                   // false (flipped)
-
-    int x = 15;
-    cout << (x > 1 && x < 10) << endl;            // false (15 is not below 10)
+    bool canEnter = hasTicket && (age >= 18 || withAdult);
+    cout << boolalpha << canEnter << endl;
     return 0;
 }
 ```
 
-The last line is the correct way to check a range, which we could not do with `1 < x < 10`.
-
-## Short-circuiting
-
-C++ reads the conditions from left to right and **stops as soon as the answer is known**:
-
-- For `&&`, if the left side is `false`, the whole thing is `false`, so the right side is skipped.
-- For `||`, if the left side is `true`, the whole thing is `true`, so the right side is skipped.
-
-This is useful for safety:
-
-```cpp
-int x = 0;
-bool ok = (x != 0 && 10 / x > 2);    // the division is never run when x is 0
+```text
+true
 ```
 
-If `x` is `0`, the left side is `false`, so `10 / x` is skipped, and the program does not crash.
+`&&` binds more tightly than `||`. Without the brackets the rule would let in anyone who is with an adult, ticket or not. **Always bracket a mix of the two.**
 
-## Good to know
+## Short-circuit evaluation
 
-- `&&` and `||` are two symbols each. A single `&` or `|` is a different operator.
-- Use brackets when you mix `&&` and `||`, so the meaning is obvious.
+C++ evaluates left to right and **stops as soon as the answer is known**:
+
+- In `a && b`, if `a` is false, `b` is never evaluated.
+- In `a || b`, if `a` is true, `b` is never evaluated.
+
+This is a tool, not just a detail. It protects dangerous operations:
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+    int total = 10, count = 0;
+    if (count != 0 && total / count > 5) {
+        cout << "High average" << endl;
+    } else {
+        cout << "Skipped safely" << endl;
+    }
+    return 0;
+}
+```
+
+```text
+Skipped safely
+```
+
+The division never happens. Swap the two conditions and the program divides by zero.
+
+## Going deeper: De Morgan's laws
+
+These let you simplify negated conditions:
+
+- `!(a && b)` is the same as `!a || !b`
+- `!(a || b)` is the same as `!a && !b`
+
+"Not (member and paid)" means "not a member **or** not paid".
+
+## From experience
+
+When a condition grows long, give its parts names: `bool isAdult = age >= 18;`. The `if` then reads like a sentence.
 
 ## Common mistakes
 
-- **Using `&` instead of `&&`**, or `|` instead of `||`.
-- **Writing `x > 1 && < 10`.** Each side needs its own full comparison: `x > 1 && x < 10`.
+- **Using `&` or `|`** (bit operators) when you mean `&&` or `||`.
+- **Writing `x == 1 || 2`.** This is always true. Write `x == 1 || x == 2`.
+- **Mixing `&&` and `||` without brackets.**
 
 ## Check yourself
 
-If `a` is `true` and `b` is `false`, what are `a && b`, `a || b` and `!a || b`?
+1. Write the condition for a weekend, given `day` from 1 (Monday) to 7.
+2. Simplify `!(age < 18 || banned)`.
+3. Why is the order important in `p != nullptr && p->isValid()`?

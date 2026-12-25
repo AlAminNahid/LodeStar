@@ -1,91 +1,114 @@
 ---
 title: Function parameters
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Parameters are the inputs of a function. They let the same function work on different values each time you call it.
-
-## Think of a vending machine slot
-
-A coffee machine has a slot where you choose "how many sugars?". The machine always does the same job, but the choice you give it changes the result. Parameters are those slots. You hand the function the values it needs.
-
-## Parameters and arguments
-
-These two words are easy to mix up:
-
-- A **parameter** is the variable in the function's definition. It is the empty slot: `int a`.
-- An **argument** is the real value you put in when you call it. It is what you place in the slot: `3`.
+**Parameters** are a function's inputs. A **parameter** is the variable named in the definition. An **argument** is the actual value supplied in a call.
 
 ```cpp
-int add(int a, int b) {      // a and b are parameters
-    return a + b;
-}
-
-add(2, 3);                   // 2 and 3 are arguments
+int add(int a, int b);   // a and b are parameters
+add(2, 3);               // 2 and 3 are arguments
 ```
 
-When the call runs, `a` becomes `2` and `b` becomes `3`.
+Arguments are matched **by position**, so `divide(10, 2)` and `divide(2, 10)` mean different things.
 
-## Rules to remember
+## Pass by value: a copy
 
-- **Separate several parameters with commas.** Each one needs its own type: `int a, int b`, and not `int a, b`.
-- **Order matters.** The first argument goes into the first parameter, the second into the second.
-- **The count must match.** `add(2)` is an error when the function expects two values.
-- **Types are converted if possible.** Giving a `double` to an `int` parameter works, but the decimal part is cut off, as in the type conversion topic.
+By default the function receives a **copy**. Changing it does not affect the original.
 
-## Pass by value: the function gets a copy
+## Pass by reference: the original
 
-By default, C++ gives the function a **copy** of the argument. If the function changes its parameter, the original is untouched. It is like handing someone a photocopy of a page: they can scribble on it, and your original stays clean.
-
-## Pass by reference: the function gets the original
-
-If you want the function to change the original variable, put an `&` after the type. The parameter then becomes another name for the same variable, not a copy. This is called **passing by reference**.
-
-## An example
+With `&`, the parameter is another name for the caller's variable.
 
 ```cpp
 #include <iostream>
 using namespace std;
 
-int add(int a, int b) {
-    return a + b;
-}
-
-void addOneToCopy(int x) {        // by value: x is a copy
-    x = x + 1;
-}
-
-void addOneToOriginal(int& x) {   // by reference: x is the real variable
-    x = x + 1;
-}
+void byValue(int x)      { x = x + 1; }
+void byReference(int& x) { x = x + 1; }
 
 int main() {
-    cout << add(2, 3) << endl;    // 5
-
     int n = 5;
-    addOneToCopy(n);
-    cout << n << endl;            // 5  (the original did not change)
-
-    addOneToOriginal(n);
-    cout << n << endl;            // 6  (the original changed)
+    byValue(n);
+    cout << n << endl;
+    byReference(n);
+    cout << n << endl;
     return 0;
 }
 ```
 
-It prints `5`, `5` and `6`. The first function changed only its own copy. The second changed `n` itself.
+```text
+5
+6
+```
 
-## When to use which
+## Swapping needs references
 
-- **By value** is the normal choice. It is safe, because the function cannot change your data by accident.
-- **By reference (`&`)** is for when the function must change the original, such as swapping two variables, or when passing something big, so that copying is avoided.
+```cpp
+#include <iostream>
+using namespace std;
+
+void swapValues(int& a, int& b) {
+    int temp = a;
+    a = b;
+    b = temp;
+}
+
+int main() {
+    int x = 1, y = 2;
+    swapValues(x, y);
+    cout << x << " " << y << endl;
+    return 0;
+}
+```
+
+```text
+2 1
+```
+
+Remove the `&`s and only the copies are swapped.
+
+## Const reference: read without copying
+
+Copying a long string or a large list wastes time. A `const` reference gives access with no copy and no permission to change:
+
+```cpp
+void print(const string& title);
+```
+
+## Choosing
+
+| You want to | Use |
+| --- | --- |
+| Read a small value (`int`, `double`, `char`) | By value |
+| Read a large object | `const T&` |
+| Modify the caller's variable | `T&` |
+
+## Several results
+
+A function returns one value, but that value can be a `struct`. This is usually clearer than several "output" reference parameters.
+
+```cpp
+struct MinMax { int low; int high; };
+```
+
+## Arrays are different
+
+A raw array is not copied. The function receives the address of its first element, so changes are visible to the caller, and you must pass the size separately.
+
+## From experience
+
+If a function needs five or six parameters, it is probably doing too much, or some of them belong together in a `struct`. Readers cannot remember what the fourth `true` means.
 
 ## Common mistakes
 
-- **Expecting a normal parameter to change the original.** It only changes the copy.
-- **Mixing up the order** of arguments, for example `divide(2, 10)` instead of `divide(10, 2)`.
-- **Passing the wrong number of arguments.**
+- **Expecting a value parameter to change the original.**
+- **Wrong argument order.**
+- **Using `&` without needing it,** so callers cannot tell what might change.
 
 ## Check yourself
 
-If you call `addOneToCopy(n)` and then print `n`, why is it unchanged? What single character would make the function change `n` for real?
+1. Write a function that doubles the caller's variable.
+2. Why is `const string&` better than `string` for printing?
+3. Which parameter style would you use for `applyDiscount(price)` returning a new price?

@@ -1,80 +1,83 @@
 ---
 title: Introduction to loops
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A loop repeats a piece of code again and again, for as long as a condition stays true. Instead of writing the same lines many times, you write them once and tell the computer how many times to repeat.
-
-## Think of washing a pile of plates
-
-You do not write a separate instruction for every plate. You say: "**while** there are dirty plates left, pick one up, wash it and put it on the rack." The same steps repeat until the pile is gone. That is a loop.
+A **loop** repeats a block of code while a condition holds. It is where computers show their real strength: doing something a million times without getting tired or careless.
 
 ## Why we need them
 
-Suppose you want to print the numbers 1 to 5. Without a loop, you write five lines:
+To print 1 to 1000 without a loop you would write a thousand lines. With a loop, you write a few, and changing 1000 to a million changes one number.
 
-```cpp
-cout << 1 << endl;
-cout << 2 << endl;
-cout << 3 << endl;
-cout << 4 << endl;
-cout << 5 << endl;
-```
+## The parts of every loop
 
-That is fine for 5. But what about 1000? Or what if the number is not known until the program runs? A loop solves this with the same few lines, however many times you need.
+1. **Initialization:** where you start.
+2. **Condition:** whether to continue.
+3. **Body:** the work.
+4. **Update:** the change that moves you toward stopping.
 
-## The three ingredients
-
-Almost every loop has these three parts:
-
-1. **A start.** Where the counting begins, such as `i = 1`.
-2. **A condition.** The question asked before each round: "should I go again?" The loop continues while the answer is `true`.
-3. **A step.** Something that moves the loop forward, usually changing the counter, such as `i++`. Without it, the condition never changes, and the loop never ends.
-
-Each round of a loop is called an **iteration**.
-
-## An example
+If the update is missing or wrong, the loop never ends.
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int i = 1;                    // 1. start
-    while (i <= 5) {              // 2. condition: keep going while i is 5 or less
-        cout << i << endl;        //    the body: the work to repeat
-        i++;                      // 3. step: move forward
+    int i = 1;                 // initialization
+    while (i <= 3) {           // condition
+        cout << "Round " << i << endl;   // body
+        i++;                   // update
     }
+    cout << "Done" << endl;
     return 0;
 }
 ```
 
-It prints `1`, `2`, `3`, `4` and `5`, each on its own line. Here is what happens, step by step:
+```text
+Round 1
+Round 2
+Round 3
+Done
+```
 
-- `i` starts at 1. Is `1 <= 5`? Yes, so print 1, then `i` becomes 2.
-- Is `2 <= 5`? Yes, so print 2, then `i` becomes 3.
-- This continues until `i` becomes 6. Is `6 <= 5`? No, so the loop stops.
+## Trace it
 
-The code after the loop then runs as normal.
+| Check | `i` | `i <= 3` | Action |
+| --- | --- | --- | --- |
+| 1 | 1 | true | print, `i` becomes 2 |
+| 2 | 2 | true | print, `i` becomes 3 |
+| 3 | 3 | true | print, `i` becomes 4 |
+| 4 | 4 | false | leave the loop |
 
-## What a loop is great for
+The body runs 3 times, but the condition is checked **4** times. Each pass is called an **iteration**.
 
-- Doing something a set number of times, such as printing a pattern.
-- Adding up a list of numbers.
-- Repeating until something happens, such as waiting for correct input.
-- Going through every item in a collection, which you will see in later topics.
+## The for loop
 
-## Good to know
+The same logic with the three controls on one line:
 
-- The condition is checked **before** each round. If it is false from the start, the loop body never runs, not even once.
-- The code inside the curly brackets `{ }` is the **body** of the loop.
+```cpp
+for (int i = 1; i <= 3; i++) {
+    cout << "Round " << i << endl;
+}
+```
+
+## Going deeper: the loop invariant
+
+A powerful way to check a loop is to find a statement that is true **every time** the condition is checked. When summing, it might be "`sum` holds the total of all numbers before `i`". If that stays true and the loop ends, the answer must be right. This is how programmers reason about correctness without running every case.
+
+## From experience
+
+Before running a new loop, check three cases in your head: **zero** iterations, **one** iteration and the **last** one. Most loop bugs live there.
 
 ## Common mistakes
 
-- **Forgetting the step.** If `i++` is missing, `i` stays 1, the condition is always true, and the loop never stops. This is called an infinite loop.
-- **Getting the condition slightly wrong,** which makes the loop run one time too many or too few.
+- **No update**, so it loops forever. Press `Ctrl + C` to stop a stuck program.
+- **A condition that is false at the start**, so nothing runs.
+- **A semicolon after the loop header**, which gives it an empty body.
 
 ## Check yourself
 
-What would the example print if the condition were `i < 5` instead of `i <= 5`? And how many times would the body run if `i` started at 10?
+1. Print the even numbers from 2 to 20.
+2. Print a countdown from 10 to 1.
+3. How many times is the condition checked in `for (int i = 0; i < 5; i++)`?

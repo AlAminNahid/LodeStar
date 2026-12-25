@@ -1,82 +1,94 @@
 ---
 title: Variable declaration and initialization
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Declaring a variable means telling the computer its name and its type. Initializing it means giving it its first value. They are two different steps, though we often do both on one line.
+- **Declaration** introduces a variable: its type and its name.
+- **Initialization** gives it a value at the moment it is created.
+- **Assignment** replaces the value of a variable that already exists.
 
-## Think of a new notebook
+People often blur these together. Keeping them apart explains several rules later on.
 
-First you buy a notebook and write "Shopping" on the cover. That is the *declaration*: the notebook now exists and has a name. Then you write the first item on the first page. That is the *initialization*: it now holds something useful.
-
-## Declaration
-
-You write the type, then the name:
+## The three in code
 
 ```cpp
-int age;
+int age;              // declaration, no value yet
+age = 20;             // assignment
+
+int height = 170;     // declaration with initialization
+int width = 0, depth = 0;   // two variables of the same type
 ```
 
-This tells the computer: "set aside space for a whole number, and call it `age`." The variable exists now, but we have not chosen a value for it yet.
+C++ is **statically typed**: the type is fixed at declaration and never changes.
 
-## Initialization
+## The most important rule
 
-You can give it a value later, using `=`:
+A local variable that you do not initialize does **not** start at zero. Its contents are unpredictable, and reading it is **undefined behaviour**: the C++ standard makes no promise at all about what your program will do. It might print a strange number, or appear to work today and fail tomorrow.
 
 ```cpp
-age = 20;
+int total;                 // indeterminate value
+int result = total + 5;    // bug: reading total
 ```
 
-Or you can declare and initialize on the same line. This is the usual way:
+The fix is one habit: **initialize every variable where you declare it.**
 
-```cpp
-int height = 170;
-```
+(Global and `static` variables do start at zero, but relying on that makes code harder to read.)
 
-## An example
+## Ways to initialize
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int age;                 // declaration: name and type, no value yet
-    age = 20;                // gives it its first value
-
-    int height = 170;        // declaration and initialization together
-
-    int a = 1, b = 2;        // several of the same type on one line
-
-    cout << age << " " << height << " " << a << " " << b << endl;
+    int a = 5;      // copy initialization
+    int b(6);       // direct initialization
+    int c{7};       // brace initialization
+    int d{};        // empty braces: zero
+    cout << a << " " << b << " " << c << " " << d << endl;
     return 0;
 }
 ```
 
-It prints `20 170 1 2`.
+```text
+5 6 7 0
+```
 
-## The important rule
+Brace initialization has a real advantage. It refuses to lose information silently:
 
-In C++, a variable that you declare but never give a value does **not** start at zero. It holds whatever junk was already in that memory. If you read it, you get an unpredictable number, and your program can behave differently each time you run it.
+```cpp
+int x = 3.9;     // allowed, x becomes 3, the .9 is thrown away
+int y{3.9};      // error: narrowing conversion
+```
 
-So the best habit is to **give every variable a value when you declare it**. If you do not know the real value yet, start with a sensible one, like `0`.
+## Going deeper: letting the compiler infer the type
 
-## Other rules
+With `auto`, the type is taken from the starting value:
 
-- **Declare before you use.** The computer reads from top to bottom. A name must exist before a line that uses it.
-- **Declare each name only once** in the same place. Declaring `int age;` twice is an error.
-- **The type is fixed.** An `int` variable stays a whole number. You cannot change it into text later.
+```cpp
+auto count = 10;       // int
+auto price = 9.99;     // double
+auto letter = 'A';     // char
+```
+
+`auto` still gives a fixed type. It saves typing, especially with long type names. It requires an initial value, since otherwise there is nothing to infer from.
+
+## From experience
+
+- **Declare a variable close to where you first use it**, not all at the top of the function. The reader does not have to hunt, and you can usually initialize it with its real value.
+- **One variable per line** is easier to read and to change.
+- **Enable warnings** (`-Wall -Wextra`). The compiler can often spot an uninitialized variable for you.
 
 ## Common mistakes
 
-- **Using a variable that was never given a value.** This is one of the most common bugs for beginners.
-- **Forgetting the semicolon** at the end of the line.
+- **Using a value that was never set.**
+- **Declaring the same name twice** in the same block.
+- **Using a name before its declaration.** The compiler reads from top to bottom.
+- **Thinking `int a, b = 5;` sets both.** Only `b` is initialized.
 
 ## Check yourself
 
-What is wrong with this code, and how would you fix it?
-
-```cpp
-int total;
-int result = total + 5;
-```
+1. Label each line as declaration, initialization or assignment: `double p;`, `p = 2.5;`, `int q = 4;`.
+2. Why is `int sum;` followed by `sum = sum + 1;` a bug?
+3. What happens with `int n{2.5};`, and why is that helpful?

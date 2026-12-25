@@ -1,96 +1,94 @@
 ---
 title: Friend functions
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A friend function is an ordinary function, not a member of the class, that has been given special permission to use the class's **private** members.
+A **friend function** is a function that is **not** a member of a class but is allowed to access its private and protected members. The class grants this by declaring it with `friend`.
 
-## Think of giving a friend your house key
+## Think of a trusted neighbour
 
-Normally only the people living in your house can go into your private rooms. But you can give a trusted friend a key. They are not a family member, yet they can come in. A friend function is that trusted friend, and the class decides who gets the key.
+Your house is private. You give one neighbour a key. They are not family, but you have chosen to trust them.
 
-## How it works
-
-Inside the class, you write the function's declaration with the word `friend` in front. That one line is the permission slip. The function itself is written outside the class, as normal, with no `friend` and no `Box::`:
-
-```cpp
-class Box {
-private:
-    double width;
-public:
-    Box(double w) : width(w) {}
-    friend void printWidth(const Box& b);     // permission slip
-};
-
-void printWidth(const Box& b) {               // a normal function
-    cout << "Width is " << b.width << endl;   // allowed to see the private width
-}
-```
-
-Without the `friend` line, `printWidth` could not read `b.width`, because it is private.
-
-## An example
+## Basic example
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 class Box {
-private:
-    double width;
-public:
-    Box(double w) : width(w) {}
-
-    friend void printWidth(const Box& b);
-    friend ostream& operator<<(ostream& out, const Box& b);
+    int width = 5;
+    friend void show(const Box& b);    // grant access
 };
 
-void printWidth(const Box& b) {
-    cout << "Width is " << b.width << endl;
-}
-
-ostream& operator<<(ostream& out, const Box& b) {
-    out << "Box(" << b.width << ")";
-    return out;
+void show(const Box& b) {              // ordinary function
+    cout << b.width << endl;
 }
 
 int main() {
-    Box b(5);
-    printWidth(b);          // Width is 5
-    cout << b << endl;      // Box(5)
+    Box box;
+    show(box);                         // not box.show()
     return 0;
 }
 ```
 
-It prints `Width is 5`, then `Box(5)`.
+```text
+5
+```
 
-The second friend is the classic use. It teaches `cout` how to print a `Box`, so that `cout << b` works. That function cannot be a member of `Box`, because the object on the left of `<<` is `cout`, so it is made a friend instead.
+## The most useful case: printing with `<<`
 
-## When to use it
+In `cout << point`, the left operand is the stream, so the operator cannot be a member of `Point`. A friend solves this:
 
-- **Printing and reading objects** with `<<` and `>>`.
-- **Operators that need to work on two different types** of objects.
-- **Two classes that must work very closely** and need access to each other's insides.
+```cpp
+#include <iostream>
+using namespace std;
 
-## Rules to remember
+class Point {
+    int x, y;
+public:
+    Point(int a, int b) : x(a), y(b) {}
 
-- **It is not a member.** It has no `this`, and you call it like a normal function, not with a dot.
-- **The class decides.** A function cannot make itself a friend. The class has to grant it.
-- **It is not inherited,** and it is not mutual. If `Box` makes a function its friend, that tells you nothing about the other direction.
-- **Where you write the `friend` line does not matter,** whether it is in `public` or `private`.
+    friend ostream& operator<<(ostream& out, const Point& p) {
+        return out << "(" << p.x << ", " << p.y << ")";
+    }
+};
 
-## Use it sparingly
+int main() {
+    Point p(2, 3);
+    cout << p << endl;
+    return 0;
+}
+```
 
-A friend breaks encapsulation, because it can look inside the class and change private data. A few friends for things like `<<` are fine. Many friends are a warning sign, because the class is no longer protecting its data. Ask first whether a public getter would do the job.
+```text
+(2, 3)
+```
+
+Returning the stream is what allows chaining.
+
+## The rules
+
+- Friendship is **granted by the class**. A function cannot claim it.
+- A friend is not a member: it has no `this` and receives the object as a parameter.
+- Where the `friend` line sits (`public` or `private`) makes no difference.
+
+## Does it break encapsulation?
+
+It widens who can see inside, so use it sparingly. But a friend is named explicitly by the class, so it is still a controlled, visible list. It is often **better** than adding public getters that open the data to everyone.
+
+## From experience
+
+Before adding a friend, ask: can the function do its job using the public interface? If yes, do not make it a friend. Operators are the common, accepted exception.
 
 ## Common mistakes
 
-- **Trying to use private members without the `friend` line.** The compiler says they are private.
-- **Writing `friend` in the function's definition** instead of the class.
-- **Writing `Box::` in front of the function name.** It is not a member.
-- **Making too many friends.**
+- **Calling it as `box.show()`.**
+- **Writing `friend` on the definition** outside the class.
+- **Using friends to avoid designing a proper interface.**
 
 ## Check yourself
 
-Why does the `printWidth` function need to be a friend of `Box`? What would the compiler say without it?
+1. Add a friend that compares two `Box` widths.
+2. Why can `operator<<` not be an ordinary member?
+3. When would a public getter be better than a friend?

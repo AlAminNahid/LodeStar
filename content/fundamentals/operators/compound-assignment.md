@@ -1,72 +1,99 @@
 ---
 title: Compound assignment
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Compound assignment operators are shortcuts that change a variable using its own value. For example, `score += 5` means "add 5 to score".
+A **compound assignment** combines an operation with assignment. It updates a variable based on its current value.
 
-## Think of a piggy bank
+| Short form | Means |
+| --- | --- |
+| `x += y` | `x = x + y` |
+| `x -= y` | `x = x - y` |
+| `x *= y` | `x = x * y` |
+| `x /= y` | `x = x / y` |
+| `x %= y` | `x = x % y` |
 
-When you add coins to a piggy bank, you do not empty it and rebuild the total. You just add to what is already there. Compound assignment does the same to a variable.
-
-## The shortcuts
-
-| Short form | Long form | Meaning |
-| ---------- | --------- | ------- |
-| `x += 3` | `x = x + 3` | add 3 |
-| `x -= 3` | `x = x - 3` | subtract 3 |
-| `x *= 3` | `x = x * 3` | multiply by 3 |
-| `x /= 3` | `x = x / 3` | divide by 3 |
-| `x %= 3` | `x = x % 3` | keep the remainder after dividing by 3 |
-
-They do exactly the same thing as the long form. They are just shorter and easier to read.
-
-## An example
+## A piggy bank
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int score = 10;
-
-    score += 5;                 // 10 + 5
-    cout << score << endl;      // 15
-
-    score -= 3;                 // 15 - 3
-    cout << score << endl;      // 12
-
-    score *= 2;                 // 12 * 2
-    cout << score << endl;      // 24
-
-    score /= 5;                 // 24 / 5 (whole number division)
-    cout << score << endl;      // 4
-
-    score %= 3;                 // remainder of 4 / 3
-    cout << score << endl;      // 1
+    int savings = 100;
+    savings += 50;
+    cout << savings << endl;
+    savings -= 30;
+    cout << savings << endl;
+    savings *= 2;
+    cout << savings << endl;
+    savings /= 7;
+    cout << savings << endl;
+    savings %= 5;
+    cout << savings << endl;
     return 0;
 }
 ```
 
-It prints `15`, `12`, `24`, `4` and `1`. Each line starts from the result of the one before.
+```text
+150
+120
+240
+34
+4
+```
 
-## Where they are useful
+`240 / 7` is `34` because both are integers.
 
-- Keeping a running total: `total += price;` for each item.
-- Counting down: `lives -= 1;`.
-- Doubling or halving a value: `size *= 2;` or `size /= 2;`.
+## The whole right side goes first
 
-## Good to know
+`x *= a + b` means `x = x * (a + b)`, not `x * a + b`:
 
-- The operator symbol comes **before** the `=`. Write `+=`, not `=+`.
-- The rules of types still apply. `score /= 5` with a whole number divides as whole numbers, and drops the decimals.
+```cpp
+int x = 2;
+x *= 3 + 4;    // x is 14, not 10
+```
+
+## Where you will use them
+
+**Accumulating** is one of the most common patterns in programming:
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+    int sum = 0;
+    for (int i = 1; i <= 100; i++) {
+        sum += i;
+    }
+    cout << sum << endl;
+    return 0;
+}
+```
+
+```text
+5050
+```
+
+They also build text: `message += " done";`.
+
+## Why prefer them
+
+The variable's name appears **once**, so you cannot mistype it on one side. With a long target such as `report.totals[month] += amount;`, the benefit is obvious, and the target is evaluated only once.
+
+## Going deeper
+
+There is a subtle difference with conversions. If `c` is a `char`, `c = c + 1` produces an `int` that is then converted back, and `c += 1` does the same conversion silently. There are also bit versions (`&=`, `|=`, `^=`, `<<=`, `>>=`) that you will meet in low-level code.
 
 ## Common mistakes
 
-- **Writing `=+` instead of `+=`.** `x =+ 5` means "store positive 5 in x", and not "add 5".
-- **Forgetting that `x /= 2` on an `int` cuts off the decimals.**
+- **Writing `=+` instead of `+=`.** `x =+ 5` sets `x` to positive 5.
+- **Using one on an uninitialized variable.** `sum += i` needs `sum` to start at `0`.
 
 ## Check yourself
 
-If `int n = 8;`, what is `n` after `n += 2; n *= 3;`?
+1. Start with `n = 10`. Apply `n += 5; n *= 2; n %= 7;`. What is `n`?
+2. What is `x` after `int x = 5; x -= 2 * 3;`?
+3. Why must an accumulator for a product start at `1`?

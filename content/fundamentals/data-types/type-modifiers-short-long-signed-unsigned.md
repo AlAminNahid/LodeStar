@@ -1,71 +1,78 @@
 ---
 title: Type modifiers (short, long, signed, unsigned)
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Type modifiers are words you put in front of a basic type to change its size or what range of numbers it can hold. They let you pick the right tool for the job.
+**Type modifiers** change the size of an integer type, or whether it can be negative. They let you match the type to the range of values you expect.
 
-## Think of cup sizes
+## Size modifiers
 
-A drink comes in small, regular and large cups. It is still the same drink, but the cup holds a different amount. `short`, `int` and `long long` are the same kind of thing: all whole numbers, in different sizes.
+| Type | Guaranteed at least | Typical size | Typical range |
+| --- | --- | --- | --- |
+| `short` | 16 bits | 2 bytes | about ±32 thousand |
+| `int` | 16 bits | 4 bytes | about ±2.1 billion |
+| `long` | 32 bits | 4 or 8 bytes | depends on the system |
+| `long long` | 64 bits | 8 bytes | about ±9.2 quintillion |
 
-## The size modifiers
+The standard promises only the middle column. `long` is 4 bytes on 64-bit Windows and 8 bytes on 64-bit Linux and macOS, which is why `long long` is the safer choice for large values.
 
-These change how large the number can be:
+## Sign modifiers
 
-- **`short`** is a smaller whole number. It is usually 2 bytes, with a range of about -32,000 to +32,000.
-- **`int`** is the normal size. It is usually 4 bytes, with a range of about -2.1 billion to +2.1 billion.
-- **`long long`** is a very large whole number. It is usually 8 bytes, with a range of about -9 quintillion to +9 quintillion.
+- **`signed`** holds negative and positive values. It is the default for integers.
+- **`unsigned`** holds zero and positive values only, and can go about twice as high.
 
-There is also plain `long`, but its size changes between systems, so `long long` is the safer choice when you need a big number.
-
-## The sign modifiers
-
-These decide whether a number can be negative:
-
-- **`signed`** means it can be negative or positive. This is the default, so you rarely write it.
-- **`unsigned`** means it can only be zero or positive. In return, it can hold twice as high a number, because it does not spend space on negatives.
-
-## An example
+## In use
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    short small = 100;
-    long long big = 3000000000LL;    // too big for a normal int, so use long long
-    unsigned int items = 5;          // a count can never be negative
+    short temperature = -40;
+    long long world = 8'000'000'000LL;   // LL: a long long literal
+    unsigned int items = 0;
 
-    cout << small << endl;           // 100
-    cout << big << endl;             // 3000000000
-    cout << items << endl;           // 5
-
-    unsigned int zero = 0;
-    cout << zero - 1 << endl;        // 4294967295  (it wraps around!)
+    cout << temperature << endl;
+    cout << world << endl;
+    cout << items - 1 << endl;           // wraps around
     return 0;
 }
 ```
 
-The last line is a famous surprise. An `unsigned` number cannot go below zero, so taking 1 away from 0 does not give `-1`. It wraps around to the very largest value, `4294967295`. This is a common source of bugs.
+```text
+-40
+8000000000
+4294967295
+```
 
-## How to choose
+## The unsigned trap
 
-- **Not sure? Use `int`** for whole numbers and `double` for decimals.
-- **Need a very big number?** Use `long long`.
-- **Counting something that cannot be negative?** `unsigned` can fit, but be careful with subtraction.
-- **Saving memory** with `short` matters only in very large programs.
+Unsigned arithmetic **wraps around**: below zero it jumps to the largest value. The behaviour is defined, but it is rarely what you meant. The sizes returned by `.size()` and `.length()` are unsigned, so this is a real bug waiting to happen:
 
-## Good to know
+```cpp
+string s = "";
+for (size_t i = 0; i < s.length() - 1; i++) { }  // 0 - 1 is enormous
+```
 
-The exact sizes depend on the computer and compiler. The numbers above are the common ones. The next topic shows how to check them on your own computer.
+Comparing signed with unsigned is also surprising: `-1 < 1u` is **false**, because `-1` is converted to a huge unsigned number.
+
+## When you need exact sizes
+
+The header `<cstdint>` gives types with a fixed width: `int32_t`, `int64_t`, `uint8_t` and friends. Use them for file formats, network protocols and hardware, where the size must not vary.
+
+## From experience
+
+Use `int` by default and `long long` when values can pass about 2 billion. Do not choose `unsigned` just because a value "cannot be negative": it does not prevent a negative result, it hides it. Keep `unsigned` for bit manipulation and where a library requires it.
 
 ## Common mistakes
 
-- **Putting a number that is too big** into a smaller type. The result is wrong, and nothing warns you.
-- **Subtracting with `unsigned`** and getting a huge number instead of a negative one.
+- **Storing a large value in too small a type.**
+- **Subtracting unsigned values** and getting a huge number.
+- **Mixing signed and unsigned** in one comparison. Turn on warnings to catch it.
 
 ## Check yourself
 
-You want to store the population of the world, about 8 billion. Would an `int` be enough? Which type would you choose instead?
+1. Which type would hold 8 billion safely?
+2. What does `unsigned x = 3; x - 5` produce, in plain words?
+3. When would `int32_t` be a better choice than `int`?

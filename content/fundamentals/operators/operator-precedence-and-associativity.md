@@ -1,71 +1,86 @@
 ---
 title: Operator precedence and associativity
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-When a line has several operators, the computer needs to know which to do first. **Precedence** is the order of importance between different operators. **Associativity** is the direction it works when the operators are equally important.
+When an expression has several operators, two rules decide how it is grouped. **Precedence** says which operator binds first. **Associativity** says how operators of equal precedence group.
 
-## Think of the maths you learned at school
+## The levels you need
 
-In maths, `2 + 3 × 4` is `14`, not `20`. You multiply first, then add. Programming follows the same idea, and it extends it to all the operators.
+Highest first:
 
-## Precedence: who goes first
+| Level | Operators | Grouping |
+| --- | --- | --- |
+| 1 | `x++` `x--` | left to right |
+| 2 | `!` `++x` `--x` unary `-` | right to left |
+| 3 | `*` `/` `%` | left to right |
+| 4 | `+` `-` | left to right |
+| 5 | `<<` `>>` | left to right |
+| 6 | `<` `<=` `>` `>=` | left to right |
+| 7 | `==` `!=` | left to right |
+| 8 | `&&` | left to right |
+| 9 | `\|\|` | left to right |
+| 10 | `?:` `=` `+=` and similar | right to left |
 
-From the most important to the least, for the operators you know so far:
+The idea to remember: **arithmetic, then comparison, then logic, then assignment.**
 
-1. **Brackets** `( )`
-2. **Unary** operators: `!`, `++`, `--`, and a minus sign in front of a number
-3. **Multiply, divide, remainder** `*` `/` `%`
-4. **Add, subtract** `+` `-`
-5. **Order comparisons** `<` `>` `<=` `>=`
-6. **Equality** `==` `!=`
-7. **AND** `&&`
-8. **OR** `||`
-9. **Ternary and assignment** `?:` `=` `+=` and the like
-
-You do not have to memorise this. Just remember: brackets first, then maths, then comparisons, then `&&`, then `||`, and assignment last.
-
-## Associativity: the direction
-
-If two operators have the same precedence, the associativity decides the direction. Most operators go **left to right**:
-
-- `10 - 4 - 3` is `(10 - 4) - 3`, which is `3`.
-- `20 / 5 * 2` is `(20 / 5) * 2`, which is `8`.
-
-A few go **right to left**, mainly assignment: `a = b = 5` stores 5 into `b` first, then into `a`.
-
-## An example
+## Examples
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    cout << 2 + 3 * 4 << endl;       // 14  (multiply first)
-    cout << (2 + 3) * 4 << endl;     // 20  (brackets first)
-    cout << 10 - 4 - 3 << endl;      // 3   (left to right)
-    cout << 20 / 5 * 2 << endl;      // 8   (left to right)
-
-    cout << boolalpha;
-    cout << (5 > 3 && 2 > 4 || 1 < 2) << endl;     // true  (&& goes before ||)
-    cout << ((5 > 3 && 2 > 4) || 1 < 2) << endl;   // true  (same, with brackets)
+    cout << 2 + 3 * 4 << endl;          // * first
+    cout << (2 + 3) * 4 << endl;        // brackets first
+    cout << 100 / 10 * 2 << endl;       // same level: left to right
+    cout << 10 - 4 - 3 << endl;
+    cout << (5 > 3 && 2 > 4) << endl;
     return 0;
 }
 ```
 
-Both of the last two lines give the same answer. Your compiler may warn about the first one, and that warning is it telling you to add brackets, as in the second. The second line works like this: `5 > 3` is true, `2 > 4` is false, so `true && false` is false. Then `false || (1 < 2)` is `false || true`, which is `true`.
+```text
+14
+20
+20
+3
+0
+```
 
-## The best advice
+Assignment groups from the right: `a = b = 5` means `a = (b = 5)`.
 
-**When in doubt, use brackets.** `(a * b) + c` says exactly what you mean, even if the precedence would have done the same. Brackets cost nothing, and they make the code easier to read for you and for everyone else.
+## Grouping is not evaluation order
+
+This trips up even experienced people. Precedence decides how operands are **grouped**, not which function is **called** first. In `f() + g() * h()`, the multiplication groups `g()` with `h()`, but the language does not promise the order in which the three functions run. If order matters, use separate statements.
+
+## A trap with `cout`
+
+```cpp
+cout << a > b;       // error or nonsense: << binds before >
+cout << (a > b);     // correct
+```
+
+## From experience
+
+Nobody should need a table to read your code. When operators of different kinds meet, add brackets:
+
+```cpp
+bool ok = a > 0 && b > 0 || c;       // legal, but the reader must think
+bool ok = (a > 0 && b > 0) || c;     // obvious
+```
+
+For long calculations, split the work into named variables.
 
 ## Common mistakes
 
-- **Assuming strict left-to-right order** like on a basic calculator.
-- **Mixing `&&` and `||` without brackets.** It is easy to read them the wrong way.
-- **Relying on a precedence table you only half remember.**
+- **Writing an average as `a + b / 2`.** Use `(a + b) / 2.0`.
+- **Assuming `&&` and `||` have equal precedence.**
+- **Relying on the order of function calls inside one expression.**
 
 ## Check yourself
 
-What are `8 - 2 * 3` and `(8 - 2) * 3`? Which operators run first in each?
+1. Evaluate `8 + 6 / 3 * 2 - 1`.
+2. Add brackets to show how `x > 1 || y > 2 && z` is grouped.
+3. Why does `1 / 2 * 8` give `0`?

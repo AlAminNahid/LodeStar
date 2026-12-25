@@ -1,18 +1,28 @@
 ---
 title: Implicit type conversion
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Implicit type conversion is when C++ changes a value from one type to another by itself, without you asking. It happens when you mix different types in the same line of code.
+**Implicit conversion** is a change of type that the compiler performs on its own, without you asking. It happens when a value of one type is used where another is expected.
 
-## Think of a translator
+It is convenient. It is also the source of some of the most puzzling bugs, so learn the rules instead of hoping.
 
-Imagine you ask a question in English, but the person you are asking only speaks French. A friendly translator steps in without being asked and converts it for you. Usually this works well. But sometimes something gets lost in translation. C++ does this with types: it quietly "translates" one type into another so the two can work together.
+## When it happens
 
-## The main rule: the bigger type wins
+- Mixing types in an expression: `3 * 1.5`
+- Initializing or assigning: `double d = 5;`
+- Passing an argument to a function that expects another type
+- Returning a value of a different type from the return type
+- Testing a number as a condition: `if (count)`
 
-When you mix two types in a calculation, C++ converts the smaller one to match the bigger one, so nothing is lost. An `int` mixed with a `double` becomes a `double`:
+## The two rules of arithmetic
+
+**1. Small integer types are promoted to `int`.** `char`, `bool` and `short` become `int` before any arithmetic.
+
+**2. Then both sides move to the "larger" type**, roughly in this order:
+
+`int` → `long` → `long long` → `float` → `double` → `long double`
 
 ```cpp
 #include <iostream>
@@ -21,46 +31,68 @@ using namespace std;
 int main() {
     int apples = 3;
     double price = 1.5;
-    double total = apples * price;     // apples quietly becomes 3.0
-    cout << total << endl;             // 4.5
+    cout << apples * price << endl;   // apples becomes 3.0
 
     char letter = 'A';
-    cout << letter + 1 << endl;        // 66: the char becomes an int first
+    cout << letter + 1 << endl;       // promoted to int
 
     bool yes = true;
-    cout << yes + 1 << endl;           // 2: true becomes 1
+    cout << yes + yes << endl;        // 1 + 1
     return 0;
 }
 ```
 
-It prints `4.5`, then `66`, then `2`. In each line, the smaller type was converted to a bigger one, so the maths worked.
-
-## The big gotcha: the order matters
-
-The conversion only happens **after** the calculation is done. Look at this:
-
-```cpp
-double result = 7 / 2;     // result is 3, not 3.5
+```text
+4.5
+66
+2
 ```
 
-Both `7` and `2` are `int`, so C++ does whole-number division first and gets `3`. Only then is the `3` converted to `3.0` to be stored. The decimal part was already lost before the conversion even started.
+## Conversion happens operator by operator
 
-To get `3.5`, make one side a decimal: `7 / 2.0`. The next topic shows a cleaner way.
+This is the point that catches everyone. The compiler does not look ahead at where the result will go.
 
-## When it goes the other way
+```cpp
+#include <iostream>
+using namespace std;
 
-You can also store a bigger type in a smaller one, like a `double` into an `int`. C++ allows it and silently cuts off the decimals: `int x = 3.9;` stores `3`. This kind of conversion can lose information. The topic after next explains it.
+int main() {
+    double a = 7 / 2;          // int / int first, then converted
+    double b = 7 / 2.0;        // one side is double
+    double c = 1 / 2 * 10.0;   // 1 / 2 is 0, then 0 * 10.0
+    cout << a << " " << b << " " << c << endl;
+    return 0;
+}
+```
+
+```text
+3 3.5 0
+```
+
+## Going deeper: signed meets unsigned
+
+When an `int` meets an `unsigned int`, the signed value is converted to unsigned:
+
+```cpp
+int balance = -1;
+unsigned int limit = 10;
+bool low = balance < limit;   // false! -1 became about 4.29 billion
+```
+
+Compile with `-Wall -Wextra` and the compiler will warn you.
 
 ## Good to know
 
-- You do not write anything to make it happen. That is what "implicit" means.
-- It is convenient, but it can hide mistakes, because nothing tells you it happened.
+Large integers can lose precision when converted to `double` or `float`, because those keep only a limited number of digits. "Larger type" does not always mean "holds every value exactly".
 
 ## Common mistakes
 
-- **Expecting a decimal from two whole numbers.** `7 / 2` is `3` even if you store it in a `double`.
-- **Not noticing a conversion.** If the output looks wrong, check whether the types were mixed.
+- **Expecting a decimal result from two integers.**
+- **Silent truncation:** `int x = 3.9;` stores `3`.
+- **Ignoring signed and unsigned warnings.**
 
 ## Check yourself
 
-What are the values of `int a = 5; double b = a / 2;` and `double c = a / 2.0;`?
+1. What are `b` and `c` in `int a = 5; double b = a / 2; double c = a / 2.0;`?
+2. Why is `'a' + 1` an `int`?
+3. Fix `double percent = passed / total * 100;` where both are integers.

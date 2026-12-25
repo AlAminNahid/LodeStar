@@ -1,56 +1,86 @@
 ---
 title: Integer (int)
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-An integer is a whole number, with no decimal point. In C++ the type for it is called `int`. Use it for anything you count: students in a class, items in a cart, a year.
+An **integer** is a whole number: negative, zero or positive, with no fractional part. In C++ the everyday integer type is `int`. Use it for counting: students, attempts, items, years.
 
-## Think of counting objects
+## What a type really is
 
-You can have 3 apples or 4 apples, but you cannot have 3.5 apples in a basket that holds whole apples. Whole numbers, including negative ones and zero, are what `int` is made for: `-7`, `0`, `42`, `2026`.
+A **data type** tells the computer three things: how much memory to reserve, how to interpret the bits in it, and which operations make sense. An `int` is normally **4 bytes (32 bits)**, read as a signed whole number.
 
-## An example
+32 bits give 2³² different patterns, shared between negative and positive values:
+
+- **Smallest:** -2,147,483,648
+- **Largest:** 2,147,483,647
+
+About plus or minus 2.1 billion. Remember that figure; you will use it for years.
+
+## Integer arithmetic
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int apples = 7;
-    int people = 2;
-
-    cout << apples + people << endl;   // 9
-    cout << apples / people << endl;   // 3   (not 3.5!)
-    cout << apples % people << endl;   // 1   (what is left over)
+    int apples = 17, people = 5;
+    cout << apples + people << endl;
+    cout << apples - people << endl;
+    cout << apples * people << endl;
+    cout << apples / people << endl;   // whole part only
+    cout << apples % people << endl;   // remainder
     return 0;
 }
 ```
 
-It prints `9`, then `3`, then `1`.
+```text
+22
+12
+85
+3
+2
+```
 
-## The surprise: integer division
+**Integer division throws away the fraction.** `17 / 5` is `3`, not `3.4` and not rounded. The remainder `2` is what is left over: `3 * 5 + 2 == 17`.
 
-When you divide one `int` by another, C++ gives a whole number and throws away the rest. So `7 / 2` is `3`, not `3.5`. The leftover part can be found with `%`, called the **remainder** operator. `7 % 2` is `1`, because 7 is two groups of 2 with 1 left over.
+With negative numbers, C++ cuts towards zero: `-7 / 2` is `-3`, and `-7 % 2` is `-1`.
 
-If you need the decimal part, you must use a type that holds decimals. The next topic covers that.
+## Overflow
 
-## Limits
+A result outside the range does not fit. For a signed `int` this is **undefined behaviour**: the program may produce a nonsense number, or misbehave in stranger ways. Nothing warns you while it runs.
 
-An `int` cannot hold any number. It has a fixed size, so it has a smallest and a largest value. On most computers an `int` holds numbers from about **-2.1 billion to +2.1 billion**. That is plenty for everyday counting, but not for something like the world population multiplied by a large number.
+```cpp
+int big = 2000000000;
+int wrong = big + big;                  // overflow: do not do this
+long long right = 1LL * big + big;      // correct: 4000000000
+```
 
-If a calculation goes past the largest value, the result is wrong, and the program gives you no warning. Later topics show how to pick a bigger type.
+The `1LL *` makes the calculation happen in `long long`. Storing the result in a `long long` is not enough on its own, because the addition would already have overflowed.
 
-## Good to know
+## Writing integer values
 
-- Writing `5` in your code gives an `int`. Writing `5.0` gives a decimal.
-- Writing a decimal into an `int` cuts it off: `int x = 3.9;` stores `3`. It does not round.
+```cpp
+int population = 1'000'000;   // ' separates digits for readability
+int hex = 0xFF;               // 255 in base 16
+int binary = 0b1010;          // 10 in base 2
+```
+
+A leading zero means base 8, so `010` is **eight**. Do not pad numbers with zeros.
+
+## From experience
+
+- **Money:** store it as a whole number of the smallest unit (cents, poisha) to avoid decimal rounding errors.
+- **Ranges:** ask "how large can this become?" for every counter and every multiplication. Real systems have failed because a counter passed 2.1 billion.
 
 ## Common mistakes
 
-- **Expecting `7 / 2` to be `3.5`.** With two whole numbers, the answer is a whole number.
-- **Using `int` for money or measurements** that need decimals.
+- **Expecting `7 / 2` to give `3.5`.**
+- **Dividing by zero.** With integers it usually crashes the program.
+- **Overflow in an intermediate step**, such as `a * b` before dividing.
 
 ## Check yourself
 
-What do `10 / 3` and `10 % 3` give when both numbers are `int`?
+1. What are `20 / 6` and `20 % 6`?
+2. Use `/` and `%` to split `135` minutes into hours and minutes.
+3. Why can `(a + b) / 2` overflow for two large values, and how does `a + (b - a) / 2` help?

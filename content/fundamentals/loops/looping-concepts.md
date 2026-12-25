@@ -1,83 +1,108 @@
 ---
 title: Looping concepts
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Once you know how to write loops, a few ideas come up again and again: running totals, loops inside loops, endless loops, and being one off by mistake. Knowing these makes loops much easier to get right.
+A few patterns appear in almost every program that uses loops. Learn to recognise them and many problems become familiar.
 
-## 1. Keeping a running total
-
-A very common job is to add up values as you loop. You make a variable **before** the loop, start it at `0`, and add to it in every round. It is like a till that collects money through the day.
+## 1. Accumulating, counting, finding the best
 
 ```cpp
-int sum = 0;                       // the total starts at zero
-for (int i = 1; i <= 10; i++) {
-    sum += i;                      // add each number to the total
-}
-cout << sum << endl;               // 55
-```
+#include <iostream>
+using namespace std;
 
-The same idea works for counting things: `count++` adds one each time something matches.
+int main() {
+    int marks[] = {55, 90, 38, 72};
+    int sum = 0, passed = 0, highest = marks[0];
 
-## 2. Loops inside loops
-
-You can put one loop inside another. This is called **nesting**. The inner loop runs completely for every single round of the outer loop. Think of a clock: for every 1 hour, the minute hand goes around fully.
-
-```cpp
-for (int row = 1; row <= 3; row++) {
-    for (int col = 1; col <= row; col++) {
-        cout << "*";
+    for (int m : marks) {
+        sum += m;                       // accumulate
+        if (m >= 40) passed++;          // count
+        if (m > highest) highest = m;   // track the best
     }
-    cout << endl;
+    cout << sum << " " << passed << " " << highest << endl;
+    return 0;
 }
 ```
 
-This draws a small triangle:
-
+```text
+255 3 90
 ```
+
+Declare these **before** the loop. Inside it, they would reset on every pass. Start `highest` from a real element, not `0`.
+
+## 2. Nested loops
+
+The inner loop runs completely for each pass of the outer one, like minutes within hours.
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+    for (int row = 1; row <= 4; row++) {
+        for (int col = 1; col <= row; col++) {
+            cout << "*";
+        }
+        cout << endl;
+    }
+    return 0;
+}
+```
+
+```text
 *
 **
 ***
+****
 ```
 
-The outer loop picks the row. The inner loop prints as many stars as the row number. Nested loops are the key to grids, tables and patterns.
+To design a pattern, ask: how many rows? What does row `r` contain?
 
-## 3. Infinite loops
+## 3. The cost of nesting
 
-A loop whose condition never becomes false runs forever, and the program appears to freeze. It usually happens by accident: the step is missing, or the condition cannot ever be false.
-
-Sometimes it is done on purpose, with a `while (true)` loop that you leave using `break` when a particular event happens. That is how many menus and games keep going until the player chooses to quit.
-
-If your program hangs, suspect an infinite loop. You can stop a program that is stuck in the terminal with `Ctrl + C`.
+Two nested loops over `n` items do about `n × n` work. For 100 items that is 10,000 steps; for 100,000 it is 10 billion. This is your first taste of **time complexity**, which the Data Structures and Algorithms roadmap covers properly.
 
 ## 4. Off-by-one errors
 
-The most common loop bug is running **one time too many or too few**. It comes from mixing up `<` and `<=`, or starting at 0 instead of 1.
+| Loop | Values of `i` | Passes |
+| --- | --- | --- |
+| `i = 0; i < n` | 0 to n-1 | n |
+| `i = 0; i <= n` | 0 to n | n+1 |
+| `i = 1; i <= n` | 1 to n | n |
+
+`i < n` with a start of `0` matches array positions, so it is the usual choice.
+
+## 5. Sentinel and input loops
+
+Repeat until a special value or until input ends:
 
 ```cpp
-for (int i = 0; i < 5; i++)    // runs 5 times: i is 0, 1, 2, 3, 4
-for (int i = 0; i <= 5; i++)   // runs 6 times: i is 0, 1, 2, 3, 4, 5
-for (int i = 1; i <= 5; i++)   // runs 5 times: i is 1, 2, 3, 4, 5
+int value, total = 0;
+while (cin >> value && value != 0) {
+    total += value;
+}
 ```
 
-Programmers often count from `0`, and you will see `i < n` a lot. A quick check is to test the loop with a tiny number, like 1 or 2, and count the rounds by hand.
+`cin >> value` is false when reading fails, so this cannot spin forever on bad input.
 
-## 5. Where the loop variable lives
+## 6. Deliberate infinite loops
 
-A variable declared in the brackets of a `for` exists only inside that loop. After the loop ends, it is gone. If you need the value afterwards, declare the variable **before** the loop.
+`while (true)` with a clear `break` suits servers, games and menus. Make sure the exit is easy to find.
 
-## Choosing a loop, in one line
+## From experience
 
-Counting a known number of times: `for`. Repeating until something changes: `while`. Must run at least once: `do-while`.
+Do not calculate the same unchanging value on every pass. And never use a `double` as a loop counter: rounding can give you one pass more or fewer than expected. Count with integers.
 
 ## Common mistakes
 
-- **Starting the total at the wrong place.** If `sum = 0;` is inside the loop, it resets every round.
-- **Mixing up `<` and `<=`.**
-- **Forgetting the step,** so the loop runs forever.
-- **Using the loop variable after the loop,** when it was declared inside the `for`.
+- **Resetting a total inside the loop.**
+- **`<=` with an array size.**
+- **Forgetting the update.**
 
 ## Check yourself
 
-What does `for (int i = 2; i <= 10; i += 2) { sum += i; }` add up, if `sum` starts at 0? How many rounds does it run?
+1. Find the smallest value in an array.
+2. Print the 5 times table, then all tables from 1 to 5.
+3. Print a triangle that is upside down.

@@ -1,25 +1,12 @@
 ---
 title: String
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A string is text: a sequence of characters, like a name, a word or a whole sentence. In C++ the type is called `string`.
+A **string** is a sequence of characters: a name, a message, a whole file. In C++ use `std::string`, from the `<string>` header. It is not a built-in type but a **class** in the standard library, which manages its own memory and grows as needed.
 
-## Think of beads on a thread
-
-A single `char` is one bead. A string is many beads threaded together in order. You can look at one bead, count them, or join two threads into a longer one.
-
-## Using a string
-
-You need one extra line at the top to use it, and the text goes in **double quotes**:
-
-```cpp
-#include <string>
-string name = "Ada";
-```
-
-## An example
+## The essentials
 
 ```cpp
 #include <iostream>
@@ -29,39 +16,68 @@ using namespace std;
 int main() {
     string first = "Ada";
     string last = "Lovelace";
+    string full = first + " " + last;        // concatenation
 
-    string full = first + " " + last;     // + joins strings together
-    cout << full << endl;                 // Ada Lovelace
-    cout << full.length() << endl;        // 12  (counts the space too)
-    cout << full[0] << endl;              // A   (the first character)
+    cout << full << endl;
+    cout << full.length() << endl;           // number of chars
+    cout << full[0] << full.back() << endl;  // first and last
+    full[0] = 'a';                           // strings can be changed
+    cout << full << endl;
     return 0;
 }
 ```
 
-It prints `Ada Lovelace`, then `12`, then `A`.
+```text
+Ada Lovelace
+12
+Ae
+ada Lovelace
+```
 
-## What you can do with it
+## Positions start at zero
 
-- **Join strings** using `+`. This is called concatenation.
-- **Find the length** using `.length()`. It counts every character, including spaces.
-- **Look at one character** using `[ ]`. Counting starts at `0`, so `full[0]` is the first one, not `full[1]`.
+| Character | A | d | a |
+| --- | --- | --- | --- |
+| Index | 0 | 1 | 2 |
 
-## How it differs from the other types
+The last index is `length() - 1`. Reading `s[s.length() + 5]` is undefined behaviour. `s.at(i)` does the same job as `s[i]` but checks the position and throws an error if it is wrong.
 
-`int`, `double`, `char` and `bool` are the basic building blocks built into the language. `string` is a little different: it is provided by the C++ standard library, and it is made out of many `char` values. You can use it just like the others, but it comes with extra tools, like `.length()`.
+## Reading text
 
-## Single or double quotes?
+```cpp
+string word, line;
+cin >> word;            // stops at the first space
+getline(cin, line);     // reads the whole line
+```
 
-- `'A'` with single quotes is one `char`.
-- `"A"` with double quotes is a `string`, even when it has just one letter.
-- `"Hello"` must use double quotes.
+If you use `getline` after `cin >>`, the newline left behind is read as an empty line. Write `getline(cin >> ws, line)` to skip it.
+
+## A classic trap
+
+```cpp
+string a = "Age: " + to_string(5);    // correct: "Age: 5"
+// "Age: " + 5                        // wrong: moves a pointer, not text
+// "Hello" + "World"                  // error: two raw literals cannot be added
+```
+
+A quoted literal is a plain character array, not a `std::string`. Joining works when at least one side is a `string`.
+
+## Going deeper
+
+`==`, `<` and `>` compare the **contents**, in dictionary order by character code, so `"Zoo" < "apple"` is true: capital letters have smaller codes. Also, `length()` counts **bytes**, so text in Bangla or with emoji reports more than the number of visible characters.
+
+## From experience
+
+Pass strings you only read as `const string&` to avoid copying them. And build large text with `+=`, not with repeated `s = s + piece`, which creates a new string every time.
 
 ## Common mistakes
 
-- **Forgetting that counting starts at 0.** The first character is at position `0`.
-- **Trying to join text and a number with `+`.** `"Age: " + 5` does not give `Age: 5`. It compiles, but the result is wrong. Print them separately with `cout` instead.
-- **Using single quotes for text.** `'Hello'` is an error.
+- **Single quotes for text.** `'Hello'` is wrong.
+- **Going past the last index.**
+- **Adding a number to text** without `to_string`.
 
 ## Check yourself
 
-If `string word = "code";`, what are `word.length()` and `word[3]`?
+1. For `string w = "code";`, what are `w.length()` and `w[3]`?
+2. Read a full name with spaces and print how long it is.
+3. Why does `"Age: " + 5` not do what it looks like?

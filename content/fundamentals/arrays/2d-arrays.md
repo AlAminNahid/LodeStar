@@ -1,101 +1,95 @@
 ---
 title: 2D arrays
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A 2D (two-dimensional) array is an array of arrays. It stores values in a grid of **rows and columns**, like a table.
+A **two-dimensional array** is an array whose elements are arrays. Think of it as a table with rows and columns: a mark sheet, a chess board, the pixels of an image.
 
-## Think of a spreadsheet or a cinema
-
-A cinema has seats in rows, and each row has numbered seats. To find your seat, you need two numbers: the row and the seat in that row. A 2D array works the same way, and each value is found with two indexes.
-
-A 1D array is one row. A 2D array is a stack of rows.
-
-## Creating a 2D array
-
-You give two sizes: first the number of **rows**, then the number of **columns**.
+## Declaring one
 
 ```cpp
-int grid[2][3] = { {1, 2, 3},
-                   {4, 5, 6} };
+int grid[3][4] = {
+    {1, 2, 3, 4},
+    {5, 6, 7, 8},
+    {9, 10, 11, 12}
+};
 ```
 
-This is a grid with 2 rows and 3 columns. Each inner pair of curly brackets is one row.
+Three rows, four columns. You reach an element with `grid[row][column]`, both counted from 0. So `grid[1][2]` is `7`.
 
-|           | col 0 | col 1 | col 2 |
-| --------- | ----- | ----- | ----- |
-| **row 0** | 1     | 2     | 3     |
-| **row 1** | 4     | 5     | 6     |
-
-## Reaching a value
-
-Use the row first, then the column: `grid[row][column]`. Counting still starts at 0.
-
-- `grid[0][0]` is `1`, the top left.
-- `grid[1][2]` is `6`, the second row and third column.
-
-## Going through every value: nested loops
-
-To visit all the values, you need one loop for the rows, and another loop inside it for the columns. This is the nested loop idea from the loops group.
+## Rows and columns
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int grid[2][3] = { {1, 2, 3}, {4, 5, 6} };
+    const int ROWS = 2, COLS = 3;
+    int marks[ROWS][COLS] = {{80, 70, 90}, {60, 75, 85}};
 
-    // print the grid
-    for (int r = 0; r < 2; r++) {
-        for (int c = 0; c < 3; c++) {
-            cout << grid[r][c] << " ";
-        }
-        cout << endl;                   // new line after each row
-    }
-
-    // marks for 3 students in 2 subjects
-    int marks[3][2] = { {80, 90}, {70, 60}, {95, 85} };
-    for (int s = 0; s < 3; s++) {
+    for (int r = 0; r < ROWS; r++) {
         int total = 0;
-        for (int sub = 0; sub < 2; sub++) {
-            total += marks[s][sub];     // add up one student's marks
+        for (int c = 0; c < COLS; c++) {
+            total += marks[r][c];
         }
-        cout << "Student " << s + 1 << ": " << total << endl;
+        cout << "Student " << r + 1 << ": " << total << endl;
     }
+
+    for (int c = 0; c < COLS; c++) {
+        int total = 0;
+        for (int r = 0; r < ROWS; r++) {
+            total += marks[r][c];
+        }
+        cout << total << " ";
+    }
+    cout << endl;
     return 0;
 }
 ```
 
-It prints:
-
-```
-1 2 3
-4 5 6
-Student 1: 170
-Student 2: 130
-Student 3: 180
+```text
+Student 1: 240
+Student 2: 220
+140 145 175 
 ```
 
-The outer loop picks the row, and the inner loop walks along that row. In the second part, each row is one student, so adding along a row gives a student's total.
+Outer loop over rows gives row totals. Swap the loops and you get column totals.
 
-## Good to know
+## How it really sits in memory
 
-- **The column count is required.** When you give a list, you can leave out the number of rows, as in `int g[][3] = {...}`, but you must always write the number of columns.
-- **Same type everywhere.** Every value in the grid has the same type.
-- **In memory, it is still one long line,** stored row after row. The two indexes are just a convenient way to find a spot.
-- **There can be more dimensions.** A 3D array has three indexes. They are rare for beginners, and work the same way.
+Memory is one long line, so C++ stores row after row. This is **row-major order**:
 
-## What they are good for
+```text
+[0][0] [0][1] [0][2] [1][0] [1][1] [1][2]
+```
 
-Tables of data, game boards such as tic-tac-toe or chess, images made of pixels, and maps.
+The position of `[r][c]` in that line is `r * COLS + c`. That is why a function receiving a 2D array must know the number of columns:
+
+```cpp
+void print(int grid[][4], int rows);
+```
+
+## Going deeper: speed
+
+Visiting row by row (the column index changing fastest) reads memory in order, which the processor's **cache** handles very well. Visiting column by column jumps around and can be several times slower on large grids, although it does the same number of steps.
+
+## Modern alternative
+
+```cpp
+vector<vector<int>> table(3, vector<int>(4, 0));   // 3 rows, 4 columns of zeros
+```
+
+It can be sized while the program runs.
 
 ## Common mistakes
 
-- **Mixing up row and column.** `grid[r][c]` is row first, column second.
-- **Using the wrong limits in the loops.** The row loop goes up to the number of rows, and the column loop to the number of columns.
-- **Going out of range.** As with 1D arrays, C++ does not check, so a wrong index silently reads or writes the wrong place.
+- **Swapping row and column indexes.**
+- **Using `grid[1,2]`.** That means `grid[2]`, because of the comma operator. Write `grid[1][2]`.
+- **Looping to the wrong limit** on a non-square grid.
 
 ## Check yourself
 
-For `int g[2][3] = { {1, 2, 3}, {4, 5, 6} };`, what are `g[0][2]` and `g[1][0]`? How many values are in the grid?
+1. Find the largest value in a grid and its position.
+2. Sum the main diagonal of a 3 by 3 grid.
+3. Print the transpose: rows become columns.

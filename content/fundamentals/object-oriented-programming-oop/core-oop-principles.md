@@ -1,79 +1,99 @@
 ---
 title: Core OOP principles
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-OOP rests on four big ideas: **encapsulation**, **abstraction**, **inheritance** and **polymorphism**. They explain why OOP is useful, and not just how it looks. This note gives you the four ideas. The following topics go deeper into the last two.
+Four ideas underpin object oriented design. Understand what **problem** each solves, not only its definition.
 
-## 1. Encapsulation: keep the data safe
+| Principle | In one line | Problem it solves |
+| --- | --- | --- |
+| Encapsulation | Keep data with its rules and guard it | Anyone can break your data |
+| Abstraction | Show what it does, hide how | Too much detail to think about |
+| Inheritance | Build a specialised type from a general one | Repeating shared code |
+| Polymorphism | One interface, many behaviours | Long `if` chains on types |
 
-Encapsulation means bundling the data with the functions that use it, and **hiding the data** so that it can only be changed in controlled ways.
+## 1. Encapsulation
 
-Think of a cash machine. You cannot reach into the vault. You use the buttons, and the machine checks the rules, such as "you cannot take out more than you have". The money is hidden, and the buttons are the safe doorway.
+Data is private, and changes go through functions that enforce rules. A thermostat lets you turn a dial, not touch the wiring.
 
-In C++, you make the data `private`, and give `public` functions to work with it:
+## 2. Abstraction
+
+You drive a car with a wheel and pedals without knowing how the engine burns fuel. Good code offers `sendEmail(to, message)` and hides the network details inside.
+
+Encapsulation **protects**. Abstraction **simplifies**.
+
+## 3. Inheritance
+
+A `Dog` **is an** `Animal`, so it receives what all animals share and adds its own.
+
+## 4. Polymorphism
+
+The same call, `shape.area()`, does the right thing for a circle or a square.
+
+## All four in one program
 
 ```cpp
 #include <iostream>
+#include <memory>
+#include <vector>
 using namespace std;
 
-class BankAccount {
-private:
-    double balance = 0;                  // hidden from the outside
-
+class Shape {                                   // abstraction
 public:
-    void deposit(double amount) {
-        if (amount > 0) {                // the rule lives in one place
-            balance += amount;
-        }
-    }
-    double getBalance() {
-        return balance;
-    }
+    virtual double area() const = 0;
+    virtual ~Shape() = default;
+};
+
+class Square : public Shape {                   // inheritance
+    double side;                                // encapsulation
+public:
+    Square(double s) : side(s) {}
+    double area() const override { return side * side; }
+};
+
+class Circle : public Shape {
+    double radius;
+public:
+    Circle(double r) : radius(r) {}
+    double area() const override { return 3.14159 * radius * radius; }
 };
 
 int main() {
-    BankAccount acc;
-    acc.deposit(100);
-    acc.deposit(-50);                    // ignored: not allowed
-    cout << acc.getBalance() << endl;    // 100
-    // acc.balance = 1000000;            // error: balance is private
+    vector<unique_ptr<Shape>> shapes;
+    shapes.push_back(make_unique<Square>(2));
+    shapes.push_back(make_unique<Circle>(1));
+
+    for (const auto& s : shapes) {
+        cout << s->area() << endl;              // polymorphism
+    }
     return 0;
 }
 ```
 
-It prints `100`. Because `balance` is private, nobody can set it to a nonsense value directly. Every change must go through `deposit`, which checks the amount. Functions that read a private value, like `getBalance`, are often called **getters**. Ones that change it are called **setters**.
+```text
+4
+3.14159
+```
 
-## 2. Abstraction: show only what matters
+To add a triangle you write a new class. The loop does not change. That is the payoff.
 
-Abstraction means showing the simple outside and hiding the complicated inside. You drive a car with a steering wheel and pedals, without knowing how the engine works. The wheel and pedals are the **interface**.
+## Where to go next: SOLID
 
-In code, a class offers a few clear functions, like `deposit` and `getBalance`, and hides how they work. If the inner workings change later, everyone using the class is unaffected.
+Professionals build on these with five design guidelines called **SOLID**. The most useful to start with: give each class **one responsibility**, and design so you can **add** behaviour without rewriting working code.
 
-## 3. Inheritance: reuse what already exists
+## From experience
 
-Inheritance lets a new class **build on an existing one**, and get its data and functions for free. A `Dog` is an `Animal`, so it can reuse everything about animals and add what is special to dogs. The next topic covers it fully.
-
-## 4. Polymorphism: one name, many forms
-
-Polymorphism means the **same call can behave differently** depending on the object. If you tell an `Animal` to `makeSound()`, a dog barks and a cat meows. The topic after next shows how.
-
-## How they fit together
-
-| Principle | One line | Benefit |
-| --------- | -------- | ------- |
-| Encapsulation | hide data behind functions | safer, controlled changes |
-| Abstraction | show a simple interface | easier to use, free to change inside |
-| Inheritance | build on existing classes | less repeated code |
-| Polymorphism | same call, different behaviour | flexible, extendable code |
+Do not build deep class hierarchies to look sophisticated. Most good designs use small classes, combined, with inheritance only where "is a" is genuinely true.
 
 ## Common mistakes
 
-- **Making everything `public`.** Then there is nothing to protect, and anyone can break the rules.
-- **Writing a getter and a setter for every field** without any checks. That hides nothing. The point is to **protect** the data.
-- **Learning the words without the reason.** Each principle exists to make code easier to change.
+- **Getters and setters for everything**, which exposes data with extra steps.
+- **Inheriting only to reuse code.**
+- **Adding abstraction for needs you do not have yet.**
 
 ## Check yourself
 
-Why is it a good thing that `balance` is private in the example? What could go wrong if it were public?
+1. Which principle keeps a balance from going negative?
+2. Give a real example of abstraction from your phone.
+3. Add a `Rectangle` to the program. What did you have to change?

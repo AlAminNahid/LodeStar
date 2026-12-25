@@ -1,36 +1,40 @@
 ---
 title: Pseudocode
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Pseudocode is a way of writing the steps of a solution in plain, simple language that looks a little like code, but is not any real programming language. A computer cannot run it. It is only for people.
+**Pseudocode** is a description of an algorithm written in structured plain language. It looks a little like code, but it belongs to no programming language and no computer can run it. It lets you concentrate on **logic** without worrying about syntax.
 
-## Think of a recipe
+## Why bother
 
-A recipe says "boil the water", "add the tea bag", "wait two minutes". It is clear and in order, but it is not written in any special language. Pseudocode is that, for programs.
+Writing real code makes you think about two things at once: what the solution is, and how to spell it. Pseudocode separates them. Solve the problem first, then translate.
 
-It sits between a plain sentence and real code. It is more exact than a sentence, but you do not have to worry about commas, brackets or spelling rules. That makes it quick to write and easy to change.
+## A consistent style
 
-## An example
+There is no official standard, so choose one and stay with it.
 
-> Read two numbers and print the larger one.
+| Purpose | Keywords |
+| --- | --- |
+| Input and output | `READ`, `PRINT` |
+| Assign a value | `SET x TO ...` or `x = ...` |
+| Choose | `IF ... THEN`, `ELSE IF`, `ELSE`, `END IF` |
+| Repeat | `WHILE ... DO`, `END WHILE`, `FOR ... TO ...`, `END FOR` |
+| Reusable step | `FUNCTION name(...)`, `RETURN`, `END FUNCTION` |
 
-In pseudocode:
+**Indent** whatever belongs inside another line. Indentation is what shows the structure.
 
+## Selection: the larger of two numbers
+
+```text
+READ a, b
+IF a > b THEN
+    SET largest TO a
+ELSE
+    SET largest TO b
+END IF
+PRINT largest
 ```
-START
-  READ a, b
-  IF a is greater than b THEN
-    largest = a
-  ELSE
-    largest = b
-  END IF
-  PRINT largest
-END
-```
-
-You can read it like English, and still it is exact enough to turn into code. Here is the same thing in C++:
 
 ```cpp
 #include <iostream>
@@ -38,45 +42,82 @@ using namespace std;
 
 int main() {
     int a, b;
-    cin >> a >> b;            // READ a, b
+    cin >> a >> b;
     int largest;
-    if (a > b) {              // IF a is greater than b
+    if (a > b) {
         largest = a;
-    } else {                  // ELSE
+    } else {
         largest = b;
     }
-    cout << largest << endl;  // PRINT largest
+    cout << largest << endl;
     return 0;
 }
 ```
 
-If the user types `3 7`, the program prints `7`. Notice how each line of pseudocode matches a line of the code.
+## Repetition: average of some marks
 
-## Simple rules to follow
+This one has a subtle case. Look for it before reading on.
 
-- **One step per line.** Do not squeeze two actions into one line.
-- **Use clear action words.** `READ`, `PRINT`, `IF`, `ELSE` and `SET` are common choices.
-- **Indent what belongs inside.** The lines inside an `IF` are pushed to the right, so you can see what is inside it.
-- **Mark where things end.** Use `END IF` and `END` so nothing is left open.
-- **Do not use a real language's syntax.** There are no semicolons or curly brackets.
+```text
+SET total TO 0
+SET count TO 0
+READ mark
+WHILE mark is not -1 DO
+    SET total TO total + mark
+    SET count TO count + 1
+    READ mark
+END WHILE
+IF count = 0 THEN
+    PRINT "No marks entered"
+ELSE
+    PRINT total / count
+END IF
+```
 
-There is no single official format. Different people write it slightly differently, and that is fine. What matters is that anyone can follow it.
+The value `-1` means "I have finished". Such a value is called a **sentinel**. The subtle case is entering `-1` at once: without the `IF`, the program would divide by zero.
 
-## Flowchart or pseudocode?
+```cpp
+#include <iostream>
+using namespace std;
 
-They show the same idea in two ways.
+int main() {
+    double total = 0, mark;
+    int count = 0;
+    while (cin >> mark && mark != -1) {
+        total += mark;
+        count++;
+    }
+    if (count == 0) {
+        cout << "No marks entered" << endl;
+    } else {
+        cout << total / count << endl;
+    }
+    return 0;
+}
+```
 
-- A **flowchart** is a picture. It is great for seeing the path and the decisions at a glance.
-- **Pseudocode** is text. It is faster to write and much closer to the final code.
+For the input `70 80 90 -1` it prints `80`.
 
-Many programmers use pseudocode day to day, and draw a flowchart when the logic is tricky or when they need to explain it to someone.
+## Pseudocode or flowchart?
+
+| | Flowchart | Pseudocode |
+| --- | --- | --- |
+| Form | Picture | Text |
+| Best for | Seeing branches, explaining to non-programmers | Detailed logic, planning code |
+| Easy to edit | No | Yes |
+
+## From experience
+
+Senior developers often write pseudocode as **comments** first, then fill in the code under each line. The plan becomes the documentation. It is also the usual way to discuss a solution in a technical interview: interviewers want to see how you think before how you type.
 
 ## Common mistakes
 
-- **Writing real code and calling it pseudocode.** If it only works in one language, it is not pseudocode.
-- **Being too vague.** "Do the calculation" does not tell you what to calculate.
-- **Skipping the indentation.** Without it, you cannot see which lines belong to the `IF`.
+- **Writing C++ and calling it pseudocode.** No semicolons, types or curly brackets.
+- **Being vague.** "Process the marks" describes nothing. "Add each mark to total" does.
+- **Forgetting `END IF` or `END WHILE`**, or losing the indentation.
 
 ## Check yourself
 
-Write pseudocode for this: "Read a person's age and print Adult if it is 18 or more, otherwise print Minor." Then check that each line is one clear step.
+1. Write pseudocode that prints the numbers from 10 down to 1.
+2. Write pseudocode that counts how many of five numbers are even.
+3. Swap your pseudocode with a friend. Can they follow it without asking you anything?

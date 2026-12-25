@@ -1,47 +1,74 @@
 ---
 title: "How code runs: compilers and interpreters"
-reviewed: 2026-12-25
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-The code you write is called **source code**. The computer cannot run it as it is, so it has to be translated first. Two common tools do this: a **compiler** and an **interpreter**.
+The code you write is called **source code**. A processor cannot run it directly, so something has to translate it into machine code. A **compiler** and an **interpreter** are the two main ways of doing that.
 
 ## Think of a book in another language
 
-- **A compiler** is like translating the whole book before you read it. It takes time once, then reading is quick.
-- **An interpreter** is like a friend who translates aloud, line by line, as you go. You start at once, but the whole read is slower.
+- A **compiler** translates the whole book before you start reading. The translation takes time once. After that, reading is fast.
+- An **interpreter** is a person who translates aloud as you go. You can start immediately, but every reading pays the translation cost again.
 
-## What happens with C++
+| | Compiler | Interpreter |
+| --- | --- | --- |
+| When it translates | Before the program runs | While the program runs |
+| What you get | An executable file | No separate file |
+| Speed of the running program | Usually faster | Usually slower |
+| When mistakes appear | Many are found before running | When execution reaches the line |
+| Typical use | C, C++, Rust, Go | Python, Ruby, shell scripts |
 
-C++ is normally compiled:
+## The C++ journey, step by step
 
-1. You write your code in a file such as `hello.cpp`.
-2. The compiler checks it and turns it into a program the computer can run.
-3. You run that program.
+Building a C++ program has four stages. One command runs them all, but knowing them makes error messages much easier to read.
 
-With the `g++` compiler the two steps look like this:
+1. **Preprocessing.** Lines starting with `#` are handled. `#include <iostream>` pastes in the declarations you need.
+2. **Compilation.** The compiler checks your syntax and types, then produces assembly.
+3. **Assembly.** The assembly becomes machine code in an **object file**.
+4. **Linking.** The linker joins your object files with libraries into one **executable**.
+
+With the `g++` compiler:
 
 ```bash
-g++ hello.cpp -o hello
+g++ -std=c++17 -Wall -Wextra hello.cpp -o hello
 ./hello
 ```
 
-If the compiler finds a broken rule, it shows an error and does not build the new program. Fix the first error, then compile again.
+- `-std=c++17` chooses the language version.
+- `-Wall -Wextra` turn on **warnings**.
+- `-o hello` names the output file.
 
-## Two kinds of errors
+## Three kinds of errors
 
-- **Compile errors** break the rules of the language, such as a missing `;`. The compiler catches them.
-- **Logic errors** follow the rules but give the wrong answer, such as adding when you meant to multiply. Only testing finds these.
+| Kind | When you find out | Example |
+| --- | --- | --- |
+| **Compile error** (or link error) | While building | A missing `;`, or a misspelt name |
+| **Runtime error** | While running | Dividing a whole number by zero, or using memory that is not yours |
+| **Logic error** | Only by checking the result | Using `+` where you meant `*` |
 
-## Which languages use what
+Logic errors are the hardest, because nothing complains. The program runs happily and gives the wrong answer. The defence is testing with values whose correct answer you already know.
 
-C++ is usually compiled and Python is usually interpreted. Many languages, including Java and JavaScript, mix both ideas.
+## Going deeper: the middle ground
+
+The line between the two approaches is not sharp. Java compiles to **bytecode**, an in-between format that runs on a virtual machine. That machine uses a **just-in-time (JIT) compiler** to turn frequently used parts into machine code while the program runs. JavaScript engines do something similar, and Python also compiles to bytecode before interpreting it.
+
+Strictly speaking, "compiled" and "interpreted" describe how a language is usually **implemented**, not the language itself.
+
+## From experience
+
+- **Read the first error first.** One missing bracket can produce twenty messages. Fix the top one, then build again.
+- **Treat warnings as bugs.** A warning is the compiler saying "this is legal, but I doubt you meant it". It is usually right.
+- **An error message is information, not a judgement.** It normally gives the file, the line and the reason. Read all three.
 
 ## Common mistakes
 
-- **Running the old program after changing the code.** Compile again first.
-- **Thinking "it compiled" means "it is correct".** It only means the rules were followed.
+- **Running the old program after editing the code.** Compile again first.
+- **Believing "it compiled" means "it is correct".** It only means the rules of the language were followed.
+- **Looking only at the reported line.** A missing `;` is often reported on the line after it.
 
 ## Check yourself
 
-Your program compiles, but it says 2 + 3 is 6. Is that a compile error or a logic error?
+1. Your program compiles and says that 2 + 3 is 6. Which kind of error is this?
+2. Name the four stages of building a C++ program.
+3. Why can a compiler catch some mistakes that an interpreter only finds later?

@@ -1,35 +1,39 @@
 ---
 title: Increment and decrement
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-Increment `++` adds 1 to a variable. Decrement `--` subtracts 1. They are the shortest way to count up or down by one.
+`++` adds one to a variable and `--` subtracts one. Counting by one is so common that it has its own operators. The name C++ is a joke based on them: "one more than C".
 
-## Think of a tally counter
-
-A clicker that people use to count a crowd goes up by one for every click. `++` is that click. `--` is the button that undoes one.
-
-## The basic use
-
-These three lines all do the same thing:
+## Basic use
 
 ```cpp
-count = count + 1;
-count += 1;
-count++;
+#include <iostream>
+using namespace std;
+
+int main() {
+    int count = 5;
+    count++;
+    cout << count << endl;
+    count--;
+    count--;
+    cout << count << endl;
+    return 0;
+}
 ```
 
-Programmers use `count++` all the time, so you will see it everywhere. It is especially common in loops, which come later.
+```text
+6
+4
+```
 
 ## Prefix and postfix
 
-You can put the operator **after** the variable (`count++`, postfix) or **before** it (`++count`, prefix). On its own line, they do the same thing. The difference only shows when you use the result in the same line:
+Both forms change the variable. They differ in the **value the expression gives back**:
 
-- **Postfix `a++`:** gives you the **old** value first, then adds 1.
-- **Prefix `++a`:** adds 1 first, then gives you the **new** value.
-
-## An example
+- **Prefix** `++x`: increase first, then give the **new** value.
+- **Postfix** `x++`: give the **old** value, then increase.
 
 ```cpp
 #include <iostream>
@@ -37,36 +41,51 @@ using namespace std;
 
 int main() {
     int a = 5;
-    int b = a++;        // b gets the old value (5), then a becomes 6
-    cout << a << " " << b << endl;    // 6 5
+    int b = ++a;    // a becomes 6, b gets 6
 
     int c = 5;
-    int d = ++c;        // c becomes 6 first, then d gets 6
-    cout << c << " " << d << endl;    // 6 6
+    int d = c++;    // d gets 5, c becomes 6
 
-    int lives = 3;
-    lives--;
-    cout << lives << endl;            // 2
+    cout << a << " " << b << endl;
+    cout << c << " " << d << endl;
     return 0;
 }
 ```
 
-It prints `6 5`, then `6 6`, then `2`. Compare the first two lines: `b` is `5` but `d` is `6`. That is the whole difference.
+```text
+6 6
+6 5
+```
 
-## A good habit
+When the result is not used, as in a `for` loop step, both behave the same.
 
-If you only want to add one, write `count++;` on a line of its own, and nothing is confusing. Avoid squeezing `++` into a bigger expression, such as `x = y++ + ++y;`. It is hard to read, and in some cases the result is not even defined.
+## The dangerous zone
 
-## Good to know
+Never change a variable twice in one expression, or change it and also use it elsewhere in the same expression:
 
-- They work only on variables. `5++` is an error, because you cannot change the number 5.
-- `++` and `--` also work on decimals and characters. If `letter` is a `char` holding `'A'`, then `letter++` makes it `'B'`.
+```cpp
+i = i++ + 1;          // confusing
+int y = i++ + ++i;    // undefined behaviour
+```
+
+The order in which the parts are evaluated is not what you might assume, so the result is not reliable. Split it into two lines.
+
+## Going deeper
+
+For simple types, prefix and postfix cost the same. For complex objects such as iterators, postfix has to keep a copy of the old value, so many C++ developers write `++i` by habit.
+
+## From experience
+
+Use `++` on its own line or in a loop step. The moment a reader has to stop and work out which value is used, the code is too clever. Clear code beats short code.
 
 ## Common mistakes
 
-- **Mixing up prefix and postfix** when using the result.
-- **Using `++` twice on the same variable in one line.**
+- **Writing `x = x++;`.** Just write `x++;`.
+- **Using `5++`.** Only variables can be incremented.
+- **Confusing prefix with postfix** when the value is used.
 
 ## Check yourself
 
-If `int x = 10;`, what are `x` and `y` after `int y = x--;`? What would they be after `int y = --x;`?
+1. With `int n = 10;`, what does `cout << n--;` print, and what is `n` after it?
+2. What does `cout << --n;` print next?
+3. Rewrite `total = items[i++];` as two clear lines.

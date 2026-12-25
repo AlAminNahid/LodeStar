@@ -1,93 +1,106 @@
 ---
 title: Introduction to functions
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A function is a named block of code that does one job. You write it once, give it a name, and then use that name whenever you need the job done.
+A **function** is a named block of code that does one job. You define it once and **call** it whenever you need that job done. Functions are how programs grow without becoming a mess.
 
 ## Think of a recipe card
 
-A recipe card has a title ("Pancakes") and a list of steps. When you want pancakes, you do not rewrite the steps. You just say "make pancakes" and follow the card. A function is a recipe card for your program. Using it is called **calling** it.
+The card is written once. Anyone can follow it any number of times, with different ingredients, and get a result.
 
-## Why we need functions
+## Why they matter
 
-- **Reuse.** Write the code once, and use it as many times as you like.
-- **Organization.** A big program becomes a set of small, named jobs, which is much easier to read.
-- **Fixing in one place.** If something is wrong, you correct it in one function, and every call benefits.
-- **Easier testing.** You can check a small function by itself.
+- **Reuse:** write once, use many times.
+- **One place to fix:** a corrected function fixes every call.
+- **Abstraction:** you can use `sqrt()` without knowing how it works.
+- **Testing:** a small piece can be checked on its own.
 
-You have already used a function without knowing. `main` is one. It is the function the computer calls to start your program.
-
-## The parts of a function
+## The anatomy
 
 ```cpp
-int square(int n) {
-    return n * n;
+int add(int a, int b) {     // return type, name, parameters
+    return a + b;           // body, and the result
 }
 ```
 
-- **`int`** is the return type: what kind of value the function hands back.
-- **`square`** is the name. Choose one that says what it does.
-- **`(int n)`** is the list of parameters: the inputs the function needs. The next topic covers them.
-- **`{ ... }`** is the body: the steps it performs.
-- **`return n * n;`** sends a value back to whoever called the function, and ends the function.
+| Part | Meaning |
+| --- | --- |
+| `int` | Type of the value handed back |
+| `add` | Name, usually a verb |
+| `(int a, int b)` | Inputs |
+| `{ ... }` | What it does |
+| `return` | Sends the result back and ends the function |
 
-If a function does a job but has nothing to give back, its return type is `void`, which you met in the data types group.
-
-## An example
+## Calling it
 
 ```cpp
 #include <iostream>
 using namespace std;
 
-void greet() {                     // does a job, returns nothing
-    cout << "Hello!" << endl;
-}
-
-int square(int n) {                // gives a number back
-    return n * n;
+double areaOfRectangle(double width, double height) {
+    return width * height;
 }
 
 int main() {
-    greet();                       // call it: prints Hello!
-    greet();                       // call it again: prints Hello!
-    cout << square(5) << endl;     // call it: 25
+    double room = areaOfRectangle(4, 3);
+    double hall = areaOfRectangle(10, 6);
+    cout << room << " " << hall << endl;
+    cout << room + hall << endl;
     return 0;
 }
 ```
 
-It prints `Hello!` twice, then `25`. We wrote `greet` once and used it twice.
+```text
+12 60
+72
+```
 
-## What happens when you call one
+## What happens during a call
 
-1. The program **pauses** where it is, and jumps into the function.
-2. It runs the function's steps.
-3. When the function finishes, the program **jumps back** to the line after the call, and carries on. If the function returned a value, that value takes the place of the call.
+1. The arguments are copied into the parameters.
+2. `main` pauses and remembers where it was.
+3. The function runs with its own local variables.
+4. `return` sends the value back and those locals disappear.
+5. `main` continues.
 
-## Order matters
+The memory that records paused calls is named the **call stack**. When an error report shows a "stack trace", this is what it lists.
 
-The computer reads from top to bottom, so a function has to be known **before** you use it. You can either write the function above `main`, as we did, or put a short line at the top that announces it, called a **prototype**:
+## Declare before use
+
+The compiler reads top to bottom. To define a function below `main`, give a **declaration** (a prototype) first:
 
 ```cpp
-int square(int n);          // prototype: "this function exists"
+#include <iostream>
+using namespace std;
+
+int square(int n);          // declaration: a promise
 
 int main() {
-    cout << square(5);      // fine: the computer knows square already
+    cout << square(6) << endl;
+    return 0;
 }
 
-int square(int n) {         // the full function can come later
+int square(int n) {         // definition
     return n * n;
 }
 ```
 
+```text
+36
+```
+
+Larger projects put declarations in **header files** (`.h`) and definitions in `.cpp` files.
+
 ## Common mistakes
 
-- **Defining a function but never calling it.** Writing it does not run it.
-- **Calling a function before it is defined or announced.** The compiler says it does not know the name.
-- **Forgetting `return`** in a function that should give back a value.
-- **Forgetting the brackets** when calling. `greet;` does nothing, but `greet();` calls it.
+- **Defining a function but never calling it.**
+- **Forgetting `return`** in a function that promises a value.
+- **Printing instead of returning** when the caller needs the value.
 
 ## Check yourself
 
-Write a function called `double_it` that takes a whole number and returns twice its value. How would you call it to print the double of 21?
+1. Write `isEven(int n)` that returns a `bool`.
+2. Write `celsiusToFahrenheit`.
+3. What is the difference between a declaration and a definition?

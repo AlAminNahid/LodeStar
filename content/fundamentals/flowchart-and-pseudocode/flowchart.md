@@ -1,92 +1,131 @@
 ---
 title: Flowchart
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-A flowchart is a drawing of the steps of a solution. It uses a few simple shapes joined by arrows, so you can see the whole path from start to finish at a glance.
+A **flowchart** is a diagram of an algorithm. Shapes show the steps and arrows show the order, so the whole logic, including every branch and repetition, can be seen at once.
 
-## Think of a map
+You draw one to **think** before coding, and to **explain** logic to someone else.
 
-A map shows you how to get from one place to another, and where the roads split. A flowchart does the same for a solution: it shows the steps in order, and the places where the path splits depending on an answer.
+## The standard symbols
 
-You draw it before you write code. It helps you spot a missing step or a wrong turn while it is still cheap to fix.
+| Symbol | Shape | Meaning |
+| --- | --- | --- |
+| Terminator | Rounded oval | Start or end |
+| Input / output | Parallelogram | Read or show data |
+| Process | Rectangle | Calculate or assign |
+| Decision | Diamond | A yes or no question |
+| Flow line | Arrow | What happens next |
+| Connector | Small circle | Continues elsewhere in the chart |
 
-## The shapes
+In the text drawings below, `( )` is a terminator, `/ /` is input or output, `[ ]` is a process and `< >` is a decision.
 
-Each shape has one job. These four are enough for almost everything:
+## The three building blocks of all logic
 
-| Shape           | Name                            | What it means                             |
-| --------------- | ------------------------------- | ----------------------------------------- |
-| `( Start )`     | Terminator (oval)               | Where the flow begins or ends             |
-| `/ Read n /`    | Input or output (parallelogram) | Reading data in, or showing a result      |
-| `[ n = n + 1 ]` | Process (rectangle)             | A calculation or an action                |
-| `< n > 0 ? >`   | Decision (diamond)              | A yes or no question that splits the path |
+Every algorithm, however large, can be built from three patterns. This is one of the most important ideas in programming.
 
-Arrows connect the shapes and show the direction to follow.
+1. **Sequence:** do one step, then the next.
+2. **Selection:** choose a path depending on a condition.
+3. **Repetition:** go back and repeat while a condition holds.
 
-## An example
+## Selection: even or odd
 
-> Read a number and say whether it is even or odd.
-
-A number is even if it divides by 2 with nothing left over. Here is the flowchart, drawn with text:
-
-```
+```text
           ( Start )
               |
               v
-      / Read a number /
+      / Read number n /
               |
               v
-    < Divisible by 2? >
-       |           |
-      Yes          No
-       |           |
-       v           v
- / Print Even / / Print Odd /
-       |           |
-       +-----+-----+
-             |
-             v
-          ( End )
+      < n % 2 equals 0? >
+       |             |
+      Yes            No
+       |             |
+       v             v
+ / Print Even /  / Print Odd /
+       |             |
+       +------+------+
+              |
+              v
+           ( End )
 ```
 
-Follow the arrows from the top. When you reach the diamond, you pick one path, and both paths join again at the end. The program does exactly one of the two prints.
-
-Now look at the same idea in C++:
+`%` gives the remainder after division. The same logic in C++:
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int number;
-    cin >> number;                  // read a number
-    if (number % 2 == 0) {          // divisible by 2? (% gives the remainder)
-        cout << "Even" << endl;     // yes: print Even
+    int n;
+    cin >> n;
+    if (n % 2 == 0) {
+        cout << "Even" << endl;
     } else {
-        cout << "Odd" << endl;      // no: print Odd
+        cout << "Odd" << endl;
     }
     return 0;
 }
 ```
 
-If the user types `4` it prints `Even`, and for `7` it prints `Odd`. Each shape in the drawing became one part of the code. You do not need to understand every symbol yet.
+## Repetition: add the numbers from 1 to 5
 
-## Tips for drawing
+A loop is an arrow that goes **back up**:
 
-- **Start and end once.** Every flowchart has one start and at least one end.
-- **Flow top to bottom.** Keep the arrows going one way so it is easy to follow.
-- **Label the decision paths.** Write "Yes" and "No" on the arrows leaving a diamond.
-- **Keep each box short.** A few words are enough.
-- **Test it with a real value.** Follow the arrows with `4`, then with `7`.
+```text
+        ( Start )
+            |
+            v
+   [ sum = 0, i = 1 ]
+            |
+            v
+      < i <= 5? > <----------+
+       |       |             |
+      No      Yes            |
+       |       v             |
+       |  [ sum = sum + i ]  |
+       |       v             |
+       |  [ i = i + 1 ] -----+
+       v
+ / Print sum /
+       |
+       v
+    ( End )
+```
+
+Trace it with a table. This is called a **dry run**, and it is the best way to find mistakes before writing code:
+
+| Pass | `i` before | `sum` after |
+| --- | --- | --- |
+| 1 | 1 | 1 |
+| 2 | 2 | 3 |
+| 3 | 3 | 6 |
+| 4 | 4 | 10 |
+| 5 | 5 | 15 |
+
+When `i` becomes 6 the answer to the question is "No", and `15` is printed.
+
+## Rules for a good flowchart
+
+- One clear start, and every path reaches an end.
+- Every decision has its exits labelled.
+- Flow downwards or to the right. Arrows that go up mean a loop.
+- One idea per shape, described in plain words rather than in code.
+- If it no longer fits on a page, split it into smaller charts.
+
+## From experience
+
+Teams rarely draw flowcharts for every function, because they are slow to keep up to date. They use them where pictures pay off: a payment process, an order moving through states, a tricky set of rules. Learn them well now, and use them when they make something clearer.
 
 ## Common mistakes
 
-- **A path that goes nowhere.** Every arrow must lead to another shape or to the end.
-- **A decision with only one exit.** A diamond needs at least two ways out.
-- **Too much detail.** If the chart gets huge, split it into smaller charts.
+- **A loop with no way out.** Something inside the loop must eventually change the answer.
+- **A decision with only one exit.**
+- **Arrows that lead nowhere.**
 
 ## Check yourself
 
-Draw a flowchart, on paper or in text, for this: "Read a person's age and print Adult if it is 18 or more, otherwise print Minor." Which shape do you need for the age check?
+1. Draw a chart that prints "Adult" for an age of 18 or more, and "Minor" otherwise.
+2. Draw a chart for the largest of three numbers.
+3. Draw a chart that keeps asking for a password until it is correct. Where is the loop?

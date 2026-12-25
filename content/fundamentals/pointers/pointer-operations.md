@@ -1,72 +1,98 @@
 ---
 title: Pointer operations
-reviewed: 2026-12-20
+reviewed: 2026-12-26
 reviewEveryMonths: 12
 ---
 
-There are only a few things you can do with a pointer: point it at something, follow it, compare it, and move it along. The moving part, called pointer arithmetic, is what makes pointers and arrays work together.
+Besides following a pointer, you can reassign it, compare it and move it through memory.
 
-## Think of walking along a street
+## Reassign
 
-You hold a house number. You can look at the house (dereference), check whether two numbers are the same house (compare), or walk to the next house along (move). The street is memory, and the houses are values sitting one after another, like the items of an array.
+```cpp
+int a = 1, b = 2;
+int* p = &a;
+p = &b;        // now points at b; a is untouched
+```
 
-## The operations
+## Pointer arithmetic
 
-| Operation | Example | What it does |
-| --------- | ------- | ------------ |
-| Point it somewhere | `p = &x;` | stores an address |
-| Dereference | `*p` | reaches the value at that address |
-| Compare | `p == q`, `p != nullptr` | asks whether two pointers hold the same address |
-| Move forward or back | `p + 1`, `p - 1`, `p++` | shifts to the neighbouring item |
-| Find the gap | `q - p` | how many items lie between two pointers |
-
-You **cannot** add two pointers together or multiply a pointer. Those make no sense for addresses, and C++ rejects them.
-
-## Pointer arithmetic moves by whole items
-
-When you write `p + 1`, the pointer moves forward by **one item of its type**, not one byte. For an `int*`, which usually means 4 bytes, `p + 1` is the next `int`. For a `double*`, it is the next `double`. The compiler does the sums for you.
-
-## Arrays and pointers are close friends
-
-The name of an array can act like a pointer to its first item. So you can walk through an array with a pointer:
+Adding 1 to a pointer moves it by **one element**, not one byte. An `int*` moves 4 bytes, a `double*` moves 8. The compiler does the multiplication for you.
 
 ```cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int nums[4] = {10, 20, 30, 40};
+    int nums[] = {10, 20, 30, 40};
+    int* p = nums;              // address of the first element
 
-    int* p = nums;                  // p points to the first item
+    cout << *p << endl;
+    cout << *(p + 2) << endl;
+    p++;
+    cout << *p << endl;
 
-    cout << *p << endl;             // 10
-    cout << *(p + 2) << endl;       // 30   (two items along)
-
-    p++;                            // move to the next item
-    cout << *p << endl;             // 20
-    cout << p[1] << endl;           // 30   (p[1] means *(p + 1))
-
-    int* end = nums + 4;            // just past the last item
-    cout << (end - p) << endl;      // 3    (three items between p and end)
+    int* last = nums + 3;
+    cout << last - p << endl;   // distance in elements
     return 0;
 }
 ```
 
-It prints `10`, `30`, `20`, `30` and `3`. In fact, `nums[i]` is just another way of writing `*(nums + i)`.
+```text
+10
+30
+20
+2
+```
 
-## Good to know
+## Arrays and pointers
 
-- **Brackets matter.** `*(p + 1)` is the next item. `*p + 1` is the current item's value plus one.
-- **Stay inside the array.** A pointer may point to any item, or just past the last one. Going any further, then using it, is undefined behaviour.
-- **An array is not exactly a pointer.** `sizeof(nums)` is the size of the whole array (16 bytes here), while `sizeof(p)` is only the size of one pointer (8 bytes).
+In most expressions an array name **converts** to a pointer to its first element. So `nums[i]` means exactly `*(nums + i)`. They are still different things: the array is the storage itself, and `sizeof(nums)` gives the whole array.
+
+## Walking an array
+
+```cpp
+#include <iostream>
+using namespace std;
+
+int main() {
+    int nums[] = {10, 20, 30, 40};
+    int sum = 0;
+    for (int* p = nums; p != nums + 4; p++) {
+        sum += *p;
+    }
+    cout << sum << endl;
+    return 0;
+}
+```
+
+```text
+100
+```
+
+`nums + 4` points **one past the end**. You may compare with it, but must never dereference it. C++ library iterators work the same way, so this idea returns often.
+
+## Precedence
+
+| Expression | Meaning |
+| --- | --- |
+| `*p++` | Use the value, then move the pointer |
+| `(*p)++` | Increase the value |
+| `*++p` | Move, then use the value |
+
+If you have to think about it, use two statements.
+
+## The rules
+
+Arithmetic is only valid **within one array** (plus the one-past-end position). Subtracting or ordering pointers into unrelated objects is meaningless. `==` and `!=` are fine for any two pointers of compatible type.
 
 ## Common mistakes
 
-- **Moving a pointer outside its array** and then reading or writing there.
-- **Forgetting the brackets** in `*(p + 1)`.
-- **Comparing pointers that point into different arrays.** The result has no useful meaning.
-- **Using a null pointer.** Check `p != nullptr` first.
+- **Walking past the end.**
+- **Comparing `p == q` expecting equal values.** It compares addresses. Use `*p == *q`.
+- **Adding two pointers.** It is not allowed.
 
 ## Check yourself
 
-With `int nums[4] = {10, 20, 30, 40}; int* p = nums + 1;`, what do `*p`, `*(p + 2)` and `p[-1]` give?
+1. Print an array backwards using a pointer.
+2. What is `*(nums + 1) + 1` for the array above?
+3. Why is `*(nums + 4)` wrong although `nums + 4` is allowed?
